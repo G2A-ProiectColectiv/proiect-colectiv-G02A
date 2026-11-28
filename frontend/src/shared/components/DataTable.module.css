@@ -1,0 +1,149 @@
+.wrapper {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+  transition: opacity 0.15s;
+}
+
+.wrapper[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Descrierea e doar pentru cititoarele de ecran. */
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.head {
+  background: var(--color-background);
+}
+
+.th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch);
+  margin: calc(-1 * var(--space-3)) 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover,
+.sorted {
+  color: var(--color-primary-dark);
+}
+
+/* Sageata din set arata spre stanga; o rotim in sus (crescator) sau in jos (descrescator). */
+.arrow {
+  display: inline-flex;
+  opacity: 0.35;
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+
+.sorted .arrow {
+  opacity: 1;
+}
+
+.down {
+  transform: rotate(-90deg);
+}
+
+.row + .row .cell {
+  border-top: 1px solid var(--color-line);
+}
+
+.cell {
+  padding: var(--space-3) var(--space-4);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--color-primary-light) 40%, var(--color-surface));
+}
+
+/* Pe ecran ingust: tabelul devine o lista de carduri, fara derulare orizontala. */
+@media (max-width: 860px) {
+  .table,
+  .table tbody,
+  .row,
+  .cell {
+    display: block;
+    width: 100%;
+  }
+
+  .head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .row {
+    padding: var(--space-3) 0;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .row + .row .cell {
+    border-top: 0;
+  }
+
+  .cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .cell::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--color-text-secondary);
+    font: var(--text-small);
+    font-weight: 700;
+  }
+
+  .noLabel::before {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .cell {
+    padding: var(--space-2) var(--space-3);
+  }
+}
