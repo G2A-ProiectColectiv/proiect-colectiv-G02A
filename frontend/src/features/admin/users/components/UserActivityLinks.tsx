@@ -4,7 +4,7 @@ import type { AdminUserSummary } from "../types";
 import styles from "./UserActivityLinks.module.css";
 
 export interface UserActivityLinksProps {
-  user: Pick<AdminUserSummary, "id" | "listingCount" | "requestCount">;
+  user: Pick<AdminUserSummary, "email" | "listingCount" | "requestCount">;
 }
 
 interface ActivityItem {
@@ -28,7 +28,10 @@ export function UserActivityLinks({ user }: UserActivityLinksProps) {
       {items.map((item) => (
         <li key={item.href}>
           {isAdminPageAvailable(item.href) && item.count > 0 ? (
-            <Link href={`${item.href}?owner=${user.id}`} className={styles.link}>
+            <Link
+              href={`${item.href}?owner=${encodeURIComponent(user.email)}`}
+              className={styles.link}
+            >
               {item.label}: <strong>{item.count}</strong>
             </Link>
           ) : (

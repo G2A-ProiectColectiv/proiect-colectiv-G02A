@@ -8,13 +8,13 @@ import { Button } from "@/shared/components/Button";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { Icon } from "@/shared/components/Icon";
 import { toast } from "@/shared/components/Toaster";
+import { ListingStatusBadge } from "@/features/listings/components/ListingStatusBadge";
 import { formatDate } from "@/features/listings/utils/formatters";
 import { BLOCK_REASON_LABELS, BLOCK_REASONS } from "@/shared/types/moderation";
 import { useBlockListing } from "../hooks/useBlockListing";
 import { useDeleteAdminListing } from "../hooks/useDeleteAdminListing";
 import { useUnblockListing } from "../hooks/useUnblockListing";
 import type { AdminListingDetails } from "../types";
-import { AdminListingStatusBadge } from "./AdminListingStatusBadge";
 import { BlockContentDialog } from "./BlockContentDialog";
 import { DeleteContentDialog } from "./DeleteContentDialog";
 import styles from "./ListingAdminPanel.module.css";
@@ -43,7 +43,7 @@ export function ListingAdminPanel({ listing }: ListingAdminPanelProps) {
     <section className={styles.panel} aria-label="Administrare anunț">
       <div className={styles.head}>
         <h2 className={styles.heading}>Administrare</h2>
-        <AdminListingStatusBadge status={status} />
+        <ListingStatusBadge status={status} />
       </div>
 
       <dl className={styles.facts}>

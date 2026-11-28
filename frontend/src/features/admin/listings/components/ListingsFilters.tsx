@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/Button";
 import { FormField } from "@/shared/components/FormField";
 import { Select } from "@/shared/components/Select";
 import { SearchInput } from "@/shared/components/SearchInput";
+import { LISTING_STATUS_LABELS } from "@/features/listings/constants/listingStatuses";
 import { SortSelect } from "@/features/search/components/SortSelect";
 import {
   ADMIN_LISTING_SORT_OPTIONS,
@@ -12,7 +13,6 @@ import {
   type AdminListingsFilters,
 } from "../schemas/moderationSchemas";
 import type { AdminListingStatus } from "../types";
-import { ADMIN_LISTING_STATUS_LABELS } from "./AdminListingStatusBadge";
 import styles from "./ListingsFilters.module.css";
 
 export interface ListingsFiltersProps {
@@ -76,7 +76,7 @@ export function ListingsFilters({ filters, onChange, onReset }: ListingsFiltersP
           <option value="">Toate statusurile</option>
           {ADMIN_LISTING_STATUSES.map((status) => (
             <option key={status} value={status}>
-              {ADMIN_LISTING_STATUS_LABELS[status]}
+              {LISTING_STATUS_LABELS[status]}
             </option>
           ))}
         </Select>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Icon } from "@/shared/components/Icon";
 import { imageUrl } from "@/shared/utils/imageUrl";
+import { BLOCK_REASON_LABELS } from "@/shared/types/moderation";
 import { PROPERTY_TYPE_LABELS } from "../constants/propertyTypes";
 import type { ListingSummary } from "../types";
 import {
@@ -32,6 +33,7 @@ export function MyListingCard({ listing }: MyListingCardProps) {
   ].filter((item): item is string => item !== null);
 
   const published = formatDate(listing.createdAt);
+  const isBlocked = listing.status === "BLOCKED" || listing.blocked === true;
 
   return (
     <article className={styles.card}>
@@ -75,6 +77,15 @@ export function MyListingCard({ listing }: MyListingCardProps) {
             ))}
             {published && <span>Publicat pe {published}</span>}
           </p>
+        )}
+
+        {isBlocked && (
+          <div className={styles.blocked} role="note">
+            <strong>Blocat de administrator</strong>
+            {listing.blockReason && <span>Motiv: {BLOCK_REASON_LABELS[listing.blockReason]}</span>}
+            {listing.blockComment && <span>{listing.blockComment}</span>}
+            <span>Îl poți edita, dar nu îi poți schimba statusul cât timp este blocat.</span>
+          </div>
         )}
 
         <ListingStatusActions listing={listing} />

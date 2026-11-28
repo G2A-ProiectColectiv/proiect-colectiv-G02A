@@ -6,8 +6,8 @@ import type {
 } from "@/features/listings/types";
 import type { BlockReason } from "@/shared/types/moderation";
 
-/** Adminul vede si anunturile blocate; in faza 1 acest status nu exista. */
-export type AdminListingStatus = ListingStatus | "BLOCKED";
+/** Adminul vede toate statusurile, inclusiv BLOCKED si DELETED. */
+export type AdminListingStatus = ListingStatus;
 
 /** Proprietarul din tabelul adminului (`AdminListingSummaryDto`). */
 export interface AdminListingOwner {

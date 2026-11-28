@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { ListingStatusBadge } from "@/features/listings/components/ListingStatusBadge";
 import { DataTable, type DataTableColumn } from "@/shared/components/DataTable";
 import { formatDate, formatPrice } from "@/features/listings/utils/formatters";
 import type { AdminListingSummary } from "../types";
-import { AdminListingStatusBadge } from "./AdminListingStatusBadge";
 import styles from "./ListingsTable.module.css";
 
 export interface ListingsTableProps {
@@ -53,7 +53,7 @@ export function ListingsTable({ listings, sort, onSortChange, busy }: ListingsTa
     {
       key: "status",
       header: "Status",
-      render: (listing) => <AdminListingStatusBadge status={listing.status} />,
+      render: (listing) => <ListingStatusBadge status={listing.status} />,
     },
     {
       key: "createdAt",
