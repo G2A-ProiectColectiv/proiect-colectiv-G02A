@@ -1,6 +1,7 @@
 import { PROPERTY_TYPE_LABELS } from "@/features/listings/constants/propertyTypes";
 import { formatDate, formatRooms } from "@/features/listings/utils/formatters";
 import { Icon } from "@/shared/components/Icon";
+import { BLOCK_REASON_LABELS } from "@/shared/types/moderation";
 import type { RentalRequestSummary } from "../types";
 import { formatBudget, formatPlace } from "../utils/formatters";
 import { RequestStatusActions } from "./RequestStatusActions";
@@ -14,6 +15,7 @@ export interface MyRequestCardProps {
 export function MyRequestCard({ request }: MyRequestCardProps) {
   const published = request.createdAt ? formatDate(request.createdAt) : "";
   const desiredFrom = formatDate(request.desiredFrom);
+  const isBlocked = request.status === "BLOCKED" || request.blocked === true;
 
   return (
     <article className={styles.card}>
@@ -41,6 +43,15 @@ export function MyRequestCard({ request }: MyRequestCardProps) {
           )}
           {desiredFrom && <li className={styles.chip}>De la {desiredFrom}</li>}
         </ul>
+
+        {isBlocked && (
+          <div className={styles.blocked} role="note">
+            <strong>Blocată de administrator</strong>
+            {request.blockReason && <span>Motiv: {BLOCK_REASON_LABELS[request.blockReason]}</span>}
+            {request.blockComment && <span>{request.blockComment}</span>}
+            <span>O poți edita, dar nu îi poți schimba statusul cât timp este blocată.</span>
+          </div>
+        )}
       </div>
 
       <RequestStatusActions request={request} />

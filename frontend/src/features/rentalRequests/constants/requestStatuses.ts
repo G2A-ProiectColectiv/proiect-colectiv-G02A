@@ -4,6 +4,7 @@ export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   ACTIVE: "Activă",
   FOUND: "Găsită",
   CLOSED: "Închisă",
+  BLOCKED: "Blocată",
   DELETED: "Ștearsă",
 };
 

@@ -52,7 +52,7 @@ const REACTIVATE: StatusAction = {
   success: "Cererea a fost reactivată.",
 };
 
-/** Tranzițiile permise de backend (CER-06): ACTIVE ↔ FOUND și ACTIVE ↔ CLOSED. */
+/** Tranzițiile permise de backend (CER-06): ACTIVE ↔ FOUND și ACTIVE ↔ CLOSED. Pentru BLOCKED nu exista niciuna. */
 function actionsFor(status: RequestStatus): StatusAction[] {
   if (status === "ACTIVE") return [MARK_FOUND, CLOSE];
   if (status === "FOUND" || status === "CLOSED") return [REACTIVATE];
@@ -69,7 +69,9 @@ export function RequestStatusActions({ request }: RequestStatusActionsProps) {
   const changeStatus = useChangeRequestStatus();
   const deleteRequest = useDeleteRequest();
 
-  const statusActions = actionsFor(request.status);
+  // La o cerere blocata chiriasul nu poate schimba statusul (PADM-17); poate doar edita sau sterge.
+  const isBlocked = request.status === "BLOCKED" || request.blocked === true;
+  const statusActions = isBlocked ? [] : actionsFor(request.status);
   const activeStatusAction =
     pending?.kind === "status"
       ? statusActions.find((action) => action.status === pending.status)
