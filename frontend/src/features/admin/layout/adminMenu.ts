@@ -7,7 +7,10 @@ export interface AdminMenuItem {
  * Meniul panoului de administrare. Fiecare etapa adauga aici o intrare cand pagina ei exista:
  * "Anunturi" (2.2), "Cereri" (2.3), "Rapoarte" (2.4), "Verificari" (2.5).
  */
-export const ADMIN_MENU: AdminMenuItem[] = [{ label: "Utilizatori", href: "/admin/users" }];
+export const ADMIN_MENU: AdminMenuItem[] = [
+  { label: "Utilizatori", href: "/admin/users" },
+  { label: "Anunțuri", href: "/admin/listings" },
+];
 
 /** `true` daca pagina exista in meniu, deci linkurile catre ea pot fi active. */
 export function isAdminPageAvailable(href: string): boolean {
