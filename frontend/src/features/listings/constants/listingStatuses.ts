@@ -4,6 +4,7 @@ export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   ACTIVE: "Activ",
   RENTED: "Închiriat",
   UNAVAILABLE: "Indisponibil",
+  BLOCKED: "Blocat",
   DELETED: "Șters",
 };
 
