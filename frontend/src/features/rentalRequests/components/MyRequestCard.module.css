@@ -100,3 +100,20 @@
     font-size: 13px;
   }
 }
+
+.blocked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface));
+  color: var(--color-ink);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.blocked strong {
+  color: var(--color-error);
+}

@@ -5,13 +5,15 @@
  */
 
 import type { Currency, PropertyType } from "@/features/listings/types";
+import type { BlockReason } from "@/shared/types/moderation";
 
 export type { Currency, PropertyType };
 
-export type RequestStatus = "ACTIVE" | "FOUND" | "CLOSED" | "DELETED";
+/** `BLOCKED` il pune doar adminul (PADM-17); chiriasul nu il poate alege. */
+export type RequestStatus = "ACTIVE" | "FOUND" | "CLOSED" | "BLOCKED" | "DELETED";
 
 /** Statusurile care se pot alege la `PATCH /api/requests/{id}/status` (și care apar ca tab-uri). */
-export type RequestStatusChoice = Exclude<RequestStatus, "DELETED">;
+export type RequestStatusChoice = Exclude<RequestStatus, "BLOCKED" | "DELETED">;
 
 /** `RentalRequestDto`: toată cererea, cu centrul zonei extras de server din link. */
 export interface RentalRequest {
@@ -34,6 +36,9 @@ export interface RentalRequest {
   status: RequestStatus;
   createdAt: string;
   updatedAt: string;
+  /** Motivul blocarii; chiriasul si adminul il vad (PADM-17). */
+  blockReason?: BlockReason | null;
+  blockComment?: string | null;
 }
 
 /**
@@ -50,6 +55,10 @@ export interface RentalRequestSummary {
   rooms: number | null;
   desiredFrom: string;
   status: RequestStatus;
+  /** `true` cand cererea e blocata de administrator (PADM-17). */
+  blocked?: boolean;
+  blockReason?: BlockReason | null;
+  blockComment?: string | null;
   desiredType?: PropertyType;
   area?: string | null;
   createdAt?: string;

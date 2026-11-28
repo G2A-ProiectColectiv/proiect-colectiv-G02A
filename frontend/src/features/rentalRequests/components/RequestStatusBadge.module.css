@@ -26,6 +26,11 @@
   color: var(--color-ink-2);
 }
 
+.BLOCKED {
+  background: color-mix(in srgb, var(--color-error) 12%, var(--color-surface));
+  color: var(--color-error);
+}
+
 @media (max-width: 380px) {
   .badge {
     min-height: 26px;

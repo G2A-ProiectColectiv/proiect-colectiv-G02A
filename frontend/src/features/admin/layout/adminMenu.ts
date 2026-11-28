@@ -10,6 +10,7 @@ export interface AdminMenuItem {
 export const ADMIN_MENU: AdminMenuItem[] = [
   { label: "Utilizatori", href: "/admin/users" },
   { label: "Anunțuri", href: "/admin/listings" },
+  { label: "Cereri", href: "/admin/requests" },
 ];
 
 /** `true` daca pagina exista in meniu, deci linkurile catre ea pot fi active. */
