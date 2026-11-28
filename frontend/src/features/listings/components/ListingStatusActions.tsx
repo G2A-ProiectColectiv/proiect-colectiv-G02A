@@ -50,7 +50,7 @@ const REACTIVATE: StatusAction = {
   success: "Anunțul a fost reactivat.",
 };
 
-/** Tranzițiile permise de backend (GEST-03): ACTIVE ↔ RENTED și ACTIVE ↔ UNAVAILABLE. */
+/** Tranzițiile permise de backend (GEST-03): ACTIVE ↔ RENTED și ACTIVE ↔ UNAVAILABLE. Pentru BLOCKED nu exista niciuna. */
 function actionsFor(status: ListingSummary["status"]): StatusAction[] {
   if (status === "ACTIVE") return [MARK_RENTED, MARK_UNAVAILABLE];
   if (status === "RENTED" || status === "UNAVAILABLE") return [REACTIVATE];
@@ -67,7 +67,9 @@ export function ListingStatusActions({ listing }: ListingStatusActionsProps) {
   const changeStatus = useChangeListingStatus();
   const deleteListing = useDeleteListing();
 
-  const statusActions = actionsFor(listing.status);
+  // La un anunt blocat proprietarul nu poate schimba statusul (PADM-10); poate doar edita sau sterge.
+  const isBlocked = listing.status === "BLOCKED" || listing.blocked === true;
+  const statusActions = isBlocked ? [] : actionsFor(listing.status);
   const activeStatusAction =
     pending?.kind === "status"
       ? statusActions.find((action) => action.status === pending.status)

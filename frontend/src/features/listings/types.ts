@@ -3,6 +3,8 @@
  * Enumurile sunt aceleași ca în schema bazei de date.
  */
 
+import type { BlockReason } from "@/shared/types/moderation";
+
 export type PropertyType = "APARTMENT" | "STUDIO" | "ROOM" | "HOUSE" | "OTHER";
 
 export type Amenity =
@@ -16,10 +18,11 @@ export type Amenity =
 
 export type Currency = "RON" | "EUR";
 
-export type ListingStatus = "ACTIVE" | "RENTED" | "UNAVAILABLE" | "DELETED";
+/** `BLOCKED` il pune doar adminul (PADM-08); proprietarul nu il poate alege. */
+export type ListingStatus = "ACTIVE" | "RENTED" | "UNAVAILABLE" | "BLOCKED" | "DELETED";
 
 /** Statusurile care se pot alege la `PATCH /api/listings/{id}/status` (și care apar ca tab-uri). */
-export type ListingStatusChoice = Exclude<ListingStatus, "DELETED">;
+export type ListingStatusChoice = Exclude<ListingStatus, "BLOCKED" | "DELETED">;
 
 /** `ListingImageDto`. `url` este calea relativă (`listings/12/a1b2c3.jpg`); se afișează cu `imageUrl()`. */
 export interface ListingImage {
@@ -52,6 +55,9 @@ export interface Listing {
   images: ListingImage[];
   createdAt: string;
   updatedAt: string;
+  /** Motivul blocarii; proprietarul si adminul il vad (PADM-10). */
+  blockReason?: BlockReason | null;
+  blockComment?: string | null;
 }
 
 /** Proprietarul din pagina publică. `phone` e `null` pentru vizitatorii neautentificați (DET-03). */
@@ -75,6 +81,10 @@ export interface ListingSummary {
   price: number;
   currency: Currency;
   status: ListingStatus;
+  /** `true` cand anuntul e blocat de administrator (PADM-10). */
+  blocked?: boolean;
+  blockReason?: BlockReason | null;
+  blockComment?: string | null;
   /** Calea relativă a pozei principale, sau `null` dacă anunțul nu are poze. */
   primaryImage: string | null;
   createdAt: string;
