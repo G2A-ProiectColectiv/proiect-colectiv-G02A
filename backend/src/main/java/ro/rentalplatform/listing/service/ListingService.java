@@ -5,8 +5,11 @@ import ro.rentalplatform.common.dto.PageResponse;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.dto.CreateListingDto;
 import ro.rentalplatform.listing.dto.ListingDto;
+import ro.rentalplatform.listing.dto.ListingReference;
 import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.dto.UpdateListingDto;
+
+import java.util.Optional;
 
 public interface ListingService {
 
@@ -21,4 +24,7 @@ public interface ListingService {
     ListingDto changeStatus(Long id, ListingStatus newStatus);
 
     void delete(Long id);
+
+    /** Vedere minimală a oricărui anunț (și a celor neactive), pentru alte module; inexistent → gol. */
+    Optional<ListingReference> findReference(Long id);
 }

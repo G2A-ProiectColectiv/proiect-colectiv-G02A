@@ -6,8 +6,11 @@ import ro.rentalplatform.rentalrequest.domain.RequestStatus;
 import ro.rentalplatform.rentalrequest.dto.ChangeRequestStatusDto;
 import ro.rentalplatform.rentalrequest.dto.CreateRentalRequestDto;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestDto;
+import ro.rentalplatform.rentalrequest.dto.RentalRequestReference;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestSummaryDto;
 import ro.rentalplatform.rentalrequest.dto.UpdateRentalRequestDto;
+
+import java.util.Optional;
 
 public interface RentalRequestService {
 
@@ -28,4 +31,7 @@ public interface RentalRequestService {
 
     /** Ștergere logică – statusul devine DELETED (CER-07). */
     void delete(Long id);
+
+    /** Vedere minimală a oricărei cereri (și a celor neactive), pentru alte module; inexistentă → gol. */
+    Optional<RentalRequestReference> findReference(Long id);
 }

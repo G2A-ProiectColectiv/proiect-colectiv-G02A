@@ -15,6 +15,7 @@ import ro.rentalplatform.listing.domain.Listing;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.dto.CreateListingDto;
 import ro.rentalplatform.listing.dto.ListingDto;
+import ro.rentalplatform.listing.dto.ListingReference;
 import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.dto.UpdateListingDto;
 import ro.rentalplatform.listing.event.ListingsDeletedEvent;
@@ -24,10 +25,12 @@ import ro.rentalplatform.location.domain.Coordinates;
 import ro.rentalplatform.location.service.LocationService;
 import ro.rentalplatform.security.CurrentUserProvider;
 import ro.rentalplatform.user.domain.User;
+import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.repository.UserRepository;
 
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ListingServiceImpl implements ListingService {
@@ -177,6 +180,20 @@ public class ListingServiceImpl implements ListingService {
                 .orElseThrow(() -> new NotFoundException("Anunțul nu a fost găsit."));
         ownershipVerifier.verify(listing, currentUserId);
         return listing;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<ListingReference> findReference(Long id) {
+        return listingRepository.findById(id).map(listing -> {
+            boolean ownerActive = listing.getLandlord().getStatus() == UserStatus.ACTIVE;
+            return new ListingReference(
+                    listing.getId(),
+                    listing.getTitle(),
+                    listing.getLandlord().getId(),
+                    listing.getStatus() == ListingStatus.ACTIVE && ownerActive,
+                    listing.getStatus() == ListingStatus.DELETED);
+        });
     }
 
     private Long getCurrentUserId() {

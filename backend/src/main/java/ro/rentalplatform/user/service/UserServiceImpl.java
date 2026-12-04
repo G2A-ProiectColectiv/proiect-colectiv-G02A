@@ -13,6 +13,9 @@ import ro.rentalplatform.user.dto.UserDto;
 import ro.rentalplatform.user.mapper.UserMapper;
 import ro.rentalplatform.user.repository.UserRepository;
 
+import java.util.Collection;
+import java.util.List;
+
 @Service
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
@@ -28,6 +31,23 @@ public class UserServiceImpl implements UserService {
         this.userMapper = userMapper;
         this.currentUserProvider = currentUserProvider;
         this.imageStorageService = imageStorageService;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDto getById(Long id) {
+        return userRepository.findById(id)
+                .map(userMapper::toDto)
+                .orElseThrow(() -> new NotFoundException("Utilizatorul nu a fost găsit."));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserDto> findByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return userRepository.findAllById(ids).stream().map(userMapper::toDto).toList();
     }
 
     @Override
