@@ -1,0 +1,97 @@
+.composer {
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.limit {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  background: color-mix(in srgb, var(--color-error) 10%, var(--color-surface));
+  color: var(--color-error);
+  font: var(--text-small);
+}
+
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-control);
+  color: var(--color-ink);
+  resize: none;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+}
+
+.invalid,
+.invalid:focus {
+  border-color: var(--color-error);
+}
+
+.counter {
+  align-self: flex-end;
+  color: var(--color-text-secondary);
+  font: 500 12px / 1.4 var(--font-sans);
+}
+
+.over {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.composer .send {
+  margin-top: var(--space-3);
+}
+
+/* Telefon: buton rotund, doar cu pictograma. */
+@media (max-width: 720px) {
+  .limit {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .form {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .input {
+    height: var(--size-control);
+    padding: var(--space-3) var(--space-4);
+    border-radius: 24px;
+  }
+
+  .composer .send {
+    flex-shrink: 0;
+    width: var(--size-control);
+    margin-top: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .sendText {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .form {
+    padding: var(--space-2) var(--space-3);
+  }
+}

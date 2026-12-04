@@ -6,7 +6,7 @@ interface AvatarProps {
   firstName: string;
   lastName: string;
   avatarUrl?: string | null;
-  size?: "sm" | "lg";
+  size?: "sm" | "md" | "lg";
 }
 
 // Afiseaza poza de profil a utilizatorului sau initialele acestuia.
@@ -24,7 +24,7 @@ export function Avatar({ firstName, lastName, avatarUrl, size = "sm", }: AvatarP
           src={imageSrc}
           alt={`Poza de profil a utilizatorului ${firstName} ${lastName}`}
           fill
-          sizes={size === "lg" ? "112px" : "32px"}
+          sizes={size === "lg" ? "112px" : size === "md" ? "48px" : "32px"}
           unoptimized
           className={styles.image}
         />

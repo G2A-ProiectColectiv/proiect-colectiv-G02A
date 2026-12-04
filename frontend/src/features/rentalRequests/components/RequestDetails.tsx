@@ -1,3 +1,4 @@
+import { ContactButton } from "@/features/chat/components/ContactButton";
 import { PROPERTY_TYPE_LABELS } from "@/features/listings/constants/propertyTypes";
 import { formatDate, formatRooms } from "@/features/listings/utils/formatters";
 import { Map, OpenInGoogleMapsButton, RadiusCircle } from "@/shared/map";
@@ -29,6 +30,9 @@ export function RequestDetails({ request }: RequestDetailsProps) {
           Buget {formatBudget(request.budgetMin, request.budgetMax, request.currency)}
           <span className={styles.perMonth}> / lună</span>
         </p>
+        <div className={styles.contact}>
+          <ContactButton target={{ requestId: request.id }} recipientId={request.tenant.id} />
+        </div>
       </header>
 
       <dl className={styles.facts}>

@@ -21,7 +21,12 @@ export type IconName =
   | "edit"
   | "upload"
   | "image"
-  | "x";
+  | "x"
+  | "message"
+  | "send"
+  | "more"
+  | "ban"
+  | "check-double";
 
 const SHAPES: Record<IconName, ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -108,6 +113,16 @@ const SHAPES: Record<IconName, ReactNode> = {
     </>
   ),
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  message: <path d="M4 5h16v12H9l-5 4z" />,
+  send: <path d="M21 3 3 10.5l7.5 3 3 7.5zM10.5 13.5 21 3" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
+  ban: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m5.6 5.6 12.8 12.8" />
+    </>
+  ),
+  "check-double": <path d="m2 13 4 4L16 7M12 16l1 1L23 7" />,
 };
 
 export interface IconProps {

@@ -1,0 +1,10 @@
+/* Învelișul nu trebuie să schimbe aranjarea paginii (body este flex pe coloană). */
+.root {
+  display: contents;
+}
+
+@media (max-width: 380px) {
+  .root {
+    display: contents;
+  }
+}
