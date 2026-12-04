@@ -1,0 +1,17 @@
+.dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+@media (max-width: 380px) {
+  .dot {
+    width: 11px;
+    height: 11px;
+  }
+}

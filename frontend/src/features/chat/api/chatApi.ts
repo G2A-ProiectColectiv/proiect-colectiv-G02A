@@ -5,6 +5,7 @@ import type {
   ConversationSummary,
   Message,
   MessagePage,
+  Presence,
   StartConversationRequest,
   UnreadCount,
 } from "../types";
@@ -66,5 +67,12 @@ export async function markRead(conversationId: number): Promise<void> {
 
 export async function getUnreadCount(): Promise<UnreadCount> {
   const { data } = await httpClient.get<UnreadCount>("/chat/unread-count");
+  return data;
+}
+
+export async function getPresence(userIds: number[]): Promise<Presence[]> {
+  const { data } = await httpClient.get<Presence[]>("/chat/presence", {
+    params: { userIds: userIds.join(",") },
+  });
   return data;
 }

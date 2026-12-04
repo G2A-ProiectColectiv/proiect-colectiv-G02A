@@ -8,6 +8,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { Icon } from "@/shared/components/Icon";
 import { LinkButton } from "@/shared/components/LinkButton";
 import { Spinner } from "@/shared/components/Spinner";
+import { ConnectionNotice } from "../components/ConnectionNotice";
 import { ConversationHeader } from "../components/ConversationHeader";
 import { MessageComposer } from "../components/MessageComposer";
 import { MessageList } from "../components/MessageList";
@@ -17,6 +18,8 @@ import { useConversation } from "../hooks/useConversation";
 import { useMarkRead } from "../hooks/useMarkRead";
 import { useMessages } from "../hooks/useMessages";
 import { useSendMessage } from "../hooks/useSendMessage";
+import { useChatSocket } from "../realtime/useChatSocket";
+import { useTyping } from "../realtime/useTyping";
 import styles from "./ConversationView.module.css";
 
 export interface ConversationViewProps {
@@ -30,6 +33,8 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
   const send = useSendMessage(conversationId);
   const block = useBlockUser(conversationId);
   const { mutate: markRead } = useMarkRead();
+  const { interrupted } = useChatSocket();
+  const { notifyTyping, stopTyping } = useTyping(conversationId);
 
   // Fără duplicate (paginile se pot suprapune la reîncărcare), de la vechi la nou.
   const fetched = history.data?.pages.flatMap((page) => page.messages) ?? [];
@@ -94,6 +99,7 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
   return (
     <div className={styles.conversation}>
       <ConversationHeader conversation={conversation.data} />
+      {interrupted && <ConnectionNotice />}
       <MessageList
         messages={messages}
         currentUserId={user.id}
@@ -113,6 +119,8 @@ export function ConversationView({ conversationId }: ConversationViewProps) {
         <MessageComposer
           sending={send.isPending}
           rateLimited={getApiErrorStatus(send.error) === 429}
+          onTyping={notifyTyping}
+          onStopTyping={stopTyping}
           onSend={(body, onSent) => send.mutate(body, { onSuccess: onSent })}
         />
       )}

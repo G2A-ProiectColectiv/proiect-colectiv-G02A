@@ -8,6 +8,7 @@ import { Icon } from "@/shared/components/Icon";
 import { LinkButton } from "@/shared/components/LinkButton";
 import { Spinner } from "@/shared/components/Spinner";
 import { useConversations } from "../hooks/useConversations";
+import { usePresence } from "../realtime/usePresence";
 import { ConversationListItem } from "./ConversationListItem";
 import styles from "./ConversationList.module.css";
 
@@ -19,6 +20,9 @@ export function ConversationList({ activeId }: ConversationListProps) {
   const query = useConversations();
   const { user } = useAuth();
   const [search, setSearch] = useState("");
+  const online = usePresence(
+    query.data?.pages.flatMap((page) => page.items.map((item) => item.otherParticipant.id)) ?? [],
+  );
 
   if (query.isPending) {
     return (
@@ -93,6 +97,7 @@ export function ConversationList({ activeId }: ConversationListProps) {
                 key={conversation.id}
                 conversation={conversation}
                 active={conversation.id === activeId}
+                online={online.has(conversation.otherParticipant.id)}
               />
             ))}
           </ul>
