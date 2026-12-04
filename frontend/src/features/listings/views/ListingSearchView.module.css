@@ -9,6 +9,14 @@
   padding: var(--space-6) var(--space-5) var(--space-7);
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .title {
   margin: 0;
   font: var(--text-h2);

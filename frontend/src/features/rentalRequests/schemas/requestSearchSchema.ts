@@ -14,6 +14,7 @@ const nonNegativeNumber = z.coerce.number().min(0);
 /** Filtrele căutării de cereri, așa cum stau în URL. O valoare invalidă se ignoră. */
 export const requestSearchSchema = z.object({
   type: z.enum(PROPERTY_TYPES as [string, ...string[]]).optional(),
+  currency: z.enum(["RON", "EUR"]).optional(),
   minBudget: nonNegativeNumber.optional(),
   maxBudget: nonNegativeNumber.optional(),
   city: z.string().trim().max(100).optional(),
@@ -24,3 +25,13 @@ export const requestSearchSchema = z.object({
 });
 
 export type RequestSearchFilters = Partial<z.infer<typeof requestSearchSchema>>;
+
+/** Fără monedă, bugetul și sortarea după buget se ignoră (CAUT-17, CAUT-18). */
+export function withoutBudgetUnlessCurrency(filters: RequestSearchFilters): RequestSearchFilters {
+  if (filters.currency) return filters;
+
+  const { minBudget, maxBudget, sort, ...rest } = filters;
+  void minBudget;
+  void maxBudget;
+  return { ...rest, sort: sort?.startsWith("budget") ? undefined : sort };
+}

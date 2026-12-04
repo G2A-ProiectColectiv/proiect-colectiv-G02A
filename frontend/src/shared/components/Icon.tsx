@@ -26,7 +26,8 @@ export type IconName =
   | "send"
   | "more"
   | "ban"
-  | "check-double";
+  | "check-double"
+  | "bookmark";
 
 const SHAPES: Record<IconName, ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -123,6 +124,7 @@ const SHAPES: Record<IconName, ReactNode> = {
     </>
   ),
   "check-double": <path d="m2 13 4 4L16 7M12 16l1 1L23 7" />,
+  bookmark: <path d="M6 4h12v17l-6-4-6 4z" />,
 };
 
 export interface IconProps {
