@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import type { Role } from "@/features/auth/types";
+import { UnreadBadge } from "@/features/chat/components/UnreadBadge";
+import { useUnreadCount } from "@/features/chat/hooks/useUnreadCount";
 import { Button } from "@/shared/components/Button";
 import { Icon } from "@/shared/components/Icon";
 import styles from "./Navbar.module.css";
@@ -21,16 +23,19 @@ interface NavLink {
  */
 const LISTINGS_LINK: NavLink = { href: "/listings", label: "Caută locuințe" };
 
+const MESSAGES_LINK: NavLink = { href: "/messages", label: "Mesaje" };
+
 const GUEST_LINKS: NavLink[] = [
   LISTINGS_LINK,
   { href: "/requests", label: "Cereri de la chiriași" },
 ];
 
 const LINKS_BY_ROLE: Record<Role, NavLink[]> = {
-  TENANT: [LISTINGS_LINK, { href: "/my-requests", label: "Cererile mele" }],
+  TENANT: [LISTINGS_LINK, { href: "/my-requests", label: "Cererile mele" }, MESSAGES_LINK],
   LANDLORD: [
     { href: "/requests", label: "Cereri de la chiriași" },
     { href: "/my-listings", label: "Anunțurile mele" },
+    MESSAGES_LINK,
   ],
   ADMIN: [{ href: "/admin/users", label: "Utilizatori" }],
 };
@@ -44,6 +49,7 @@ function isLinkActive(link: NavLink, pathname: string): boolean {
 export function Navbar() {
   const { user, isReady, logout } = useAuth();
   const pathname = usePathname();
+  const unreadCount = useUnreadCount();
   const headerRef = useRef<HTMLElement>(null);
 
   /*
@@ -124,6 +130,7 @@ export function Navbar() {
                     aria-current={isActive ? "page" : undefined}
                   >
                     {link.label}
+                    {link === MESSAGES_LINK && <UnreadBadge count={unreadCount} />}
                   </Link>
                 );
               })}

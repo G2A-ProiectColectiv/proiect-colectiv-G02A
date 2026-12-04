@@ -1,0 +1,106 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.title {
+  margin: 0;
+  font: var(--text-h1);
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  /* Înălțimea ferestrei minus navbar, titlu și spațierea paginii. */
+  height: max(480px, calc(100dvh - 73px - 132px));
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.list,
+.thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.list {
+  border-right: 1px solid var(--color-line);
+}
+
+.placeholder {
+  margin: auto;
+  padding: var(--space-5);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .page {
+    flex: 1;
+    gap: var(--space-3);
+    padding: var(--space-4) 0 0;
+  }
+
+  .title {
+    padding: 0 var(--space-4);
+    font: var(--text-h2);
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .list {
+    flex: 1;
+    border-right: 0;
+  }
+
+  .thread {
+    display: none;
+  }
+
+  /* Conversație deschisă: ocupă tot ecranul de sub navbar (64px + linia de jos). */
+  .open {
+    flex: none;
+    height: calc(100dvh - 65px);
+    padding: 0;
+  }
+
+  .open .title,
+  .open .list {
+    display: none;
+  }
+
+  .open .panel {
+    min-height: 0;
+    border: 0;
+  }
+
+  .open .thread {
+    display: flex;
+    flex: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .title {
+    padding: 0 var(--space-3);
+    font-size: 24px;
+  }
+}
