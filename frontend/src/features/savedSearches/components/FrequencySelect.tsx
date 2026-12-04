@@ -53,7 +53,8 @@ export function FrequencySelect({
         disabled={disabled}
         onChange={(event) => onChange(event.target.value as AlertFrequency)}
       >
-        {OPTIONS.map((option) => (
+        {/* Oprirea alertelor se face din comutatorul cardului, nu din listă. */}
+        {OPTIONS.filter((option) => option.value !== "OFF").map((option) => (
           <option key={option.value} value={option.value}>
             {option.short}
           </option>
