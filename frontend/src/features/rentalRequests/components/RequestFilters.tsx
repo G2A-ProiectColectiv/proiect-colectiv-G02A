@@ -3,11 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "@/features/listings/constants/propertyTypes";
 import { Button } from "@/shared/components/Button";
+import { CurrencyRangeFields } from "@/shared/components/CurrencyRangeFields";
 import { FormField } from "@/shared/components/FormField";
 import { Icon } from "@/shared/components/Icon";
 import { Input } from "@/shared/components/Input";
 import { Select } from "@/shared/components/Select";
-import type { RequestSearchFilters } from "../schemas/requestSearchSchema";
+import {
+  withoutBudgetUnlessCurrency,
+  type RequestSearchFilters,
+} from "../schemas/requestSearchSchema";
 import styles from "./RequestFilters.module.css";
 
 export interface RequestFiltersProps {
@@ -38,17 +42,18 @@ export function RequestFilters({ filters, onApply, onReset }: RequestFiltersProp
     event.preventDefault();
     const data = new FormData(event.currentTarget);
 
-    onApply({
+    onApply(withoutBudgetUnlessCurrency({
       // `sort` nu face parte din formular, deci îl păstrăm.
       sort: filters.sort,
       type: text(data, "type") || undefined,
+      currency: (text(data, "currency") || undefined) as RequestSearchFilters["currency"],
       city: text(data, "city") || undefined,
       area: text(data, "area") || undefined,
       minBudget: numberOrUndefined(data, "minBudget"),
       maxBudget: numberOrUndefined(data, "maxBudget"),
       minRooms: numberOrUndefined(data, "minRooms"),
       desiredFrom: text(data, "desiredFrom") || undefined,
-    });
+    }));
     setOpen(false);
   }
 
@@ -92,28 +97,12 @@ export function RequestFilters({ filters, onApply, onReset }: RequestFiltersProp
           </Select>
         </FormField>
 
-        <div className={styles.pair}>
-          <FormField label="Buget de la" htmlFor="rf-min-budget">
-            <Input
-              id="rf-min-budget"
-              name="minBudget"
-              type="number"
-              min={0}
-              inputMode="decimal"
-              defaultValue={filters.minBudget}
-            />
-          </FormField>
-          <FormField label="Buget până la" htmlFor="rf-max-budget">
-            <Input
-              id="rf-max-budget"
-              name="maxBudget"
-              type="number"
-              min={0}
-              inputMode="decimal"
-              defaultValue={filters.maxBudget}
-            />
-          </FormField>
-        </div>
+        <CurrencyRangeFields
+          idPrefix="rf"
+          defaultCurrency={filters.currency}
+          min={{ name: "minBudget", label: "Buget de la", defaultValue: filters.minBudget }}
+          max={{ name: "maxBudget", label: "Buget până la", defaultValue: filters.maxBudget }}
+        />
 
         <FormField label="Camere (min.)" htmlFor="rf-min-rooms">
           <Input

@@ -4,6 +4,8 @@ export interface SortOption {
   /** Valoarea trimisă în `sort`, ex. `price,asc`. */
   value: string;
   label: string;
+  /** Ex. sortarea după preț fără monedă aleasă (CAUT-18). */
+  disabled?: boolean;
 }
 
 export interface SortSelectProps {
@@ -28,8 +30,8 @@ export function SortSelect({ options, value, onChange, id = "sort-select" }: Sor
         }
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
+          <option key={option.value} value={option.value} disabled={option.disabled}>
+            {option.disabled ? `${option.label} (alege moneda)` : option.label}
           </option>
         ))}
       </Select>

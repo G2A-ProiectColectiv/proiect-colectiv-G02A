@@ -122,6 +122,8 @@ export interface MyListingsParams {
 
 /** Parametrii trimiși la `GET /api/listings` (căutarea publică). `page` începe de la 0. */
 export interface ListingSearchParams {
+  /** Obligatorie pentru `minPrice`, `maxPrice` și sortarea după preț (CAUT-17, CAUT-18). */
+  currency?: Currency;
   minPrice?: number;
   maxPrice?: number;
   type?: PropertyType;

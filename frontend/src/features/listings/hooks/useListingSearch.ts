@@ -2,8 +2,9 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { searchListings } from "../api/listingSearchApi";
+import { withoutPriceUnlessCurrency } from "../schemas/listingFilterSchema";
 import type { ListingSearchFilters } from "../schemas/listingSearchSchema";
-import type { ListingSearchParams, PropertyType } from "../types";
+import type { Currency, ListingSearchParams, PropertyType } from "../types";
 import { listingKeys } from "./listingKeys";
 
 export const SEARCH_PAGE_SIZE = 12;
@@ -11,10 +12,11 @@ export const SEARCH_PAGE_SIZE = 12;
 /** Filtrele din URL → parametrii API-ului. `page` e numărat de la 1 în URL și de la 0 în API. */
 export function toSearchParams(filters: ListingSearchFilters, page: number): ListingSearchParams {
   // `view` e doar starea paginii, nu un filtru.
-  const { amenities, type, view, ...rest } = filters;
+  const { amenities, type, view, currency, ...rest } = withoutPriceUnlessCurrency(filters);
   void view;
   return {
     ...rest,
+    currency: currency as Currency | undefined,
     type: type as PropertyType | undefined,
     amenities: amenities && amenities.length > 0 ? amenities.join(",") : undefined,
     page: page - 1,

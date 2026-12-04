@@ -4,6 +4,7 @@ import { ResultsCount } from "@/features/search/components/ResultsCount";
 import { SortSelect } from "@/features/search/components/SortSelect";
 import { ViewToggle } from "@/features/search/components/ViewToggle";
 import { useUrlFilters } from "@/features/search/hooks/useUrlFilters";
+import { SaveSearchButton } from "@/features/savedSearches/components/SaveSearchButton";
 import { ListingFilters } from "../components/ListingFilters";
 import { ListingResultsList } from "../components/ListingResultsList";
 import { ListingResultsMap } from "../components/ListingResultsMap";
@@ -12,7 +13,6 @@ import { useListingsInBounds } from "../hooks/useListingsInBounds";
 import { LISTING_SORT_OPTIONS, listingSearchSchema } from "../schemas/listingSearchSchema";
 import styles from "./ListingSearchView.module.css";
 
-const SORT_OPTIONS = LISTING_SORT_OPTIONS.map((option) => ({ ...option }));
 /** Cât întoarce cel mult serverul pentru hartă (HARTA-04). */
 const MAP_MARKER_LIMIT = 500;
 
@@ -20,6 +20,10 @@ export function ListingSearchView() {
   const { filters, page, setFilters, setPage, resetFilters } = useUrlFilters(listingSearchSchema);
   const view = filters.view ?? "list";
   const isMap = view === "map";
+  const sortOptions = LISTING_SORT_OPTIONS.map((option) => ({
+    ...option,
+    disabled: !filters.currency && option.value.startsWith("price"),
+  }));
 
   // Fiecare vedere își cere datele doar când e afișată.
   const search = useListingSearch(filters, page, !isMap);
@@ -34,7 +38,10 @@ export function ListingSearchView() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Caută locuințe</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Caută locuințe</h1>
+        <SaveSearchButton filters={filters} />
+      </div>
 
       <div className={styles.layout}>
         <ListingFilters filters={filters} onApply={setFilters} onReset={resetFilters} />
@@ -50,8 +57,8 @@ export function ListingSearchView() {
             <div className={styles.toolbarActions}>
               {!isMap && (
                 <SortSelect
-                  options={SORT_OPTIONS}
-                  value={filters.sort}
+                  options={sortOptions}
+                  value={filters.currency || !filters.sort?.startsWith("price") ? filters.sort : undefined}
                   onChange={(sort) => setFilters({ sort })}
                 />
               )}

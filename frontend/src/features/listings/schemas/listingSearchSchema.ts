@@ -18,6 +18,7 @@ const nonNegativeInt = z.coerce.number().int().min(0);
  * Dotările se scriu separate prin virgulă, iar cele necunoscute se elimină.
  */
 export const listingSearchSchema = z.object({
+  currency: z.enum(["RON", "EUR"]).optional(),
   minPrice: nonNegativeNumber.optional(),
   maxPrice: nonNegativeNumber.optional(),
   type: z.enum(PROPERTY_TYPES as [string, ...string[]]).optional(),

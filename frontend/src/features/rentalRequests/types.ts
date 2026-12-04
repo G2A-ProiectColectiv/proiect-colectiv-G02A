@@ -86,6 +86,8 @@ export interface RentalRequestDetails extends RentalRequest {
 
 /** Parametrii trimiși la `GET /api/requests` (căutarea proprietarilor). `page` începe de la 0. */
 export interface RentalRequestSearchParams {
+  /** Obligatorie pentru buget și pentru sortarea după buget (CAUT-17, CAUT-18). */
+  currency?: Currency;
   type?: PropertyType;
   minBudget?: number;
   maxBudget?: number;

@@ -31,7 +31,12 @@ const GUEST_LINKS: NavLink[] = [
 ];
 
 const LINKS_BY_ROLE: Record<Role, NavLink[]> = {
-  TENANT: [LISTINGS_LINK, { href: "/my-requests", label: "Cererile mele" }, MESSAGES_LINK],
+  TENANT: [
+    LISTINGS_LINK,
+    { href: "/my-requests", label: "Cererile mele" },
+    { href: "/saved-searches", label: "Căutările mele" },
+    MESSAGES_LINK,
+  ],
   LANDLORD: [
     { href: "/requests", label: "Cereri de la chiriași" },
     { href: "/my-listings", label: "Anunțurile mele" },

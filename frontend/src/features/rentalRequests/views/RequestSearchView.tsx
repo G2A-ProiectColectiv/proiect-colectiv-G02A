@@ -15,12 +15,14 @@ import { useRequestSearch } from "../hooks/useRequestSearch";
 import { REQUEST_SORT_OPTIONS, requestSearchSchema } from "../schemas/requestSearchSchema";
 import styles from "./RequestSearchView.module.css";
 
-const SORT_OPTIONS = REQUEST_SORT_OPTIONS.map((option) => ({ ...option }));
-
 export function RequestSearchView() {
   const { filters, page, setFilters, setPage, resetFilters } = useUrlFilters(requestSearchSchema);
   const search = useRequestSearch(filters, page);
   const data = search.data;
+  const sortOptions = REQUEST_SORT_OPTIONS.map((option) => ({
+    ...option,
+    disabled: !filters.currency && option.value.startsWith("budget"),
+  }));
 
   function changePage(next: number) {
     setPage(next);
@@ -38,8 +40,8 @@ export function RequestSearchView() {
           <div className={styles.toolbar}>
             {data && <ResultsCount total={data.totalElements} noun={["cerere", "cereri"]} />}
             <SortSelect
-              options={SORT_OPTIONS}
-              value={filters.sort}
+              options={sortOptions}
+              value={filters.currency || !filters.sort?.startsWith("budget") ? filters.sort : undefined}
               onChange={(sort) => setFilters({ sort })}
             />
           </div>

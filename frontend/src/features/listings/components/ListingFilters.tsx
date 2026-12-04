@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/shared/components/Button";
+import { CurrencyRangeFields } from "@/shared/components/CurrencyRangeFields";
 import { FormField } from "@/shared/components/FormField";
 import { Icon } from "@/shared/components/Icon";
 import { Input } from "@/shared/components/Input";
 import { Select } from "@/shared/components/Select";
 import { AMENITIES, AMENITY_LABELS } from "../constants/amenities";
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from "../constants/propertyTypes";
+import { withoutPriceUnlessCurrency } from "../schemas/listingFilterSchema";
 import type { ListingSearchFilters } from "../schemas/listingSearchSchema";
 import styles from "./ListingFilters.module.css";
 
@@ -37,12 +39,14 @@ export function ListingFilters({ filters, onApply, onReset }: ListingFiltersProp
     const data = new FormData(event.currentTarget);
     const type = text(data, "type");
 
-    onApply({
+    // Fără monedă, o eventuală sortare după preț se renunță.
+    onApply(withoutPriceUnlessCurrency({
       // `sort` și `view` nu fac parte din formular, deci le păstrăm.
       sort: filters.sort,
       view: filters.view,
       city: text(data, "city") || undefined,
       type: type || undefined,
+      currency: (text(data, "currency") || undefined) as ListingSearchFilters["currency"],
       minPrice: numberOrUndefined(data, "minPrice"),
       maxPrice: numberOrUndefined(data, "maxPrice"),
       minRooms: numberOrUndefined(data, "minRooms"),
@@ -51,7 +55,7 @@ export function ListingFilters({ filters, onApply, onReset }: ListingFiltersProp
       maxArea: numberOrUndefined(data, "maxArea"),
       availableBy: text(data, "availableBy") || undefined,
       amenities: data.getAll("amenities").map(String) as ListingSearchFilters["amenities"],
-    });
+    }));
     setOpen(false);
   }
 
@@ -91,28 +95,12 @@ export function ListingFilters({ filters, onApply, onReset }: ListingFiltersProp
           </Select>
         </FormField>
 
-        <div className={styles.pair}>
-          <FormField label="Preț minim" htmlFor="f-min-price">
-            <Input
-              id="f-min-price"
-              name="minPrice"
-              type="number"
-              min={0}
-              inputMode="decimal"
-              defaultValue={filters.minPrice}
-            />
-          </FormField>
-          <FormField label="Preț maxim" htmlFor="f-max-price">
-            <Input
-              id="f-max-price"
-              name="maxPrice"
-              type="number"
-              min={0}
-              inputMode="decimal"
-              defaultValue={filters.maxPrice}
-            />
-          </FormField>
-        </div>
+        <CurrencyRangeFields
+          idPrefix="f"
+          defaultCurrency={filters.currency}
+          min={{ name: "minPrice", label: "Preț minim", defaultValue: filters.minPrice }}
+          max={{ name: "maxPrice", label: "Preț maxim", defaultValue: filters.maxPrice }}
+        />
 
         <div className={styles.pair}>
           <FormField label="Camere (min.)" htmlFor="f-min-rooms">

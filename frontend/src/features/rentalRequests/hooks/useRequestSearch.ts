@@ -1,9 +1,12 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import type { PropertyType } from "@/features/listings/types";
+import type { Currency, PropertyType } from "@/features/listings/types";
 import { searchRequests } from "../api/requestSearchApi";
-import type { RequestSearchFilters } from "../schemas/requestSearchSchema";
+import {
+  withoutBudgetUnlessCurrency,
+  type RequestSearchFilters,
+} from "../schemas/requestSearchSchema";
 import type { RentalRequestSearchParams } from "../types";
 import { requestKeys } from "./requestKeys";
 
@@ -14,9 +17,10 @@ export function toRequestSearchParams(
   filters: RequestSearchFilters,
   page: number,
 ): RentalRequestSearchParams {
-  const { type, ...rest } = filters;
+  const { type, currency, ...rest } = withoutBudgetUnlessCurrency(filters);
   return {
     ...rest,
+    currency: currency as Currency | undefined,
     type: type as PropertyType | undefined,
     page: page - 1,
     size: REQUEST_SEARCH_PAGE_SIZE,

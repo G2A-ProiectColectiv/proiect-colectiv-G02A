@@ -34,6 +34,9 @@ export function HeroSearch() {
       if (value) params.set(name, value);
     }
 
+    // Prețul se dă în euro (vezi sufixul din câmp), iar filtrul cere moneda.
+    if (params.has("maxPrice")) params.set("currency", "EUR");
+
     const query = params.toString();
     router.push(query ? `/listings?${query}` : "/listings");
   }
