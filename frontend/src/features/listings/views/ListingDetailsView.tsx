@@ -60,7 +60,7 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
         </div>
 
         <aside className={styles.side}>
-          <OwnerContactCard owner={listing.owner} />
+          <OwnerContactCard owner={listing.owner} listingId={listing.id} />
 
           <section className={styles.location} aria-label="Locația">
             <h2 className={styles.heading}>Locația</h2>

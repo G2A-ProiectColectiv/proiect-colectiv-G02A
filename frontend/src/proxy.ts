@@ -25,6 +25,7 @@ const protectedRoutes: ProtectedRoute[] = [
   { prefix: "/my-listings", roles: ["LANDLORD"] },
   { prefix: "/my-requests", roles: ["TENANT"] },
   { prefix: "/admin", roles: ["ADMIN"] },
+  { prefix: "/messages", roles: ["TENANT", "LANDLORD"] },
 ];
 
 /** Paginile pe care un utilizator deja autentificat nu are ce căuta. */

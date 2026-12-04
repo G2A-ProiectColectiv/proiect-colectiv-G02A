@@ -87,3 +87,17 @@
   border: 1.5px solid var(--color-line);
   border-radius: var(--radius-card);
 }
+
+.contact {
+  max-width: 320px;
+}
+
+.contact:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .contact {
+    max-width: none;
+  }
+}

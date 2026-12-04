@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ContactButton } from "@/features/chat/components/ContactButton";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import { Avatar } from "@/shared/components/Avatar";
 import type { ListingOwner } from "../types";
@@ -8,10 +9,11 @@ import styles from "./OwnerContactCard.module.css";
 
 export interface OwnerContactCardProps {
   owner: ListingOwner;
+  listingId: number;
 }
 
 /** Nume și avatar pentru toți; telefonul doar pentru utilizatorii autentificați (DET-03). */
-export function OwnerContactCard({ owner }: OwnerContactCardProps) {
+export function OwnerContactCard({ owner, listingId }: OwnerContactCardProps) {
   const { user, isReady } = useAuth();
 
   return (
@@ -41,6 +43,10 @@ export function OwnerContactCard({ owner }: OwnerContactCardProps) {
             Autentifică-te pentru a vedea telefonul
           </Link>
         )}
+      </div>
+
+      <div className={styles.contact}>
+        <ContactButton target={{ listingId }} recipientId={owner.id} />
       </div>
     </section>
   );
