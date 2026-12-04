@@ -18,15 +18,18 @@ import ro.rentalplatform.rentalrequest.domain.RequestStatus;
 import ro.rentalplatform.rentalrequest.dto.ChangeRequestStatusDto;
 import ro.rentalplatform.rentalrequest.dto.CreateRentalRequestDto;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestDto;
+import ro.rentalplatform.rentalrequest.dto.RentalRequestReference;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestSummaryDto;
 import ro.rentalplatform.rentalrequest.dto.UpdateRentalRequestDto;
 import ro.rentalplatform.rentalrequest.mapper.RentalRequestMapper;
 import ro.rentalplatform.rentalrequest.repository.RentalRequestRepository;
 import ro.rentalplatform.security.CurrentUserProvider;
 import ro.rentalplatform.user.domain.User;
+import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 public class RentalRequestServiceImpl implements RentalRequestService {
@@ -53,6 +56,20 @@ public class RentalRequestServiceImpl implements RentalRequestService {
         this.ownershipVerifier = ownershipVerifier;
         this.requestMapper = requestMapper;
         this.statusPolicy = statusPolicy;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<RentalRequestReference> findReference(Long id) {
+        return requestRepository.findById(id).map(request -> {
+            boolean ownerActive = request.getTenant().getStatus() == UserStatus.ACTIVE;
+            return new RentalRequestReference(
+                    request.getId(),
+                    request.getTitle(),
+                    request.getTenant().getId(),
+                    request.getStatus() == RequestStatus.ACTIVE && ownerActive,
+                    request.getStatus() == RequestStatus.DELETED);
+        });
     }
 
     // ------------------------------------------------------------------ create

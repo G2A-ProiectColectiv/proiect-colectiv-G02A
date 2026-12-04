@@ -47,6 +47,9 @@ public class SecurityConfig {
                         // Căutarea și detaliile cererilor sunt publice; telefonul chiriașului doar pentru autentificați.
                         .requestMatchers(HttpMethod.GET, "/api/requests", "/api/requests/{id}")
                                 .permitAll()
+                        // Chatul (CHAT-18): doar chiriași și proprietari, adminul primește 403.
+                        .requestMatchers("/api/conversations/**", "/api/chat/**")
+                                .hasAnyRole("TENANT", "LANDLORD")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
