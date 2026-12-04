@@ -10,16 +10,26 @@ export interface MessageComposerProps {
   sending: boolean;
   /** Serverul a răspuns `429` (CHAT-15). */
   rateLimited: boolean;
+  /** Semnalul „scrie…” către celălalt participant. */
+  onTyping: () => void;
+  onStopTyping: () => void;
   onSend: (body: string, onSent: () => void) => void;
 }
 
-export function MessageComposer({ sending, rateLimited, onSend }: MessageComposerProps) {
+export function MessageComposer({
+  sending,
+  rateLimited,
+  onTyping,
+  onStopTyping,
+  onSend,
+}: MessageComposerProps) {
   const [body, setBody] = useState("");
   const valid = messageSchema.safeParse({ body }).success;
   const tooLong = body.length > MESSAGE_MAX_LENGTH;
 
   function submit() {
     if (sending || !valid) return;
+    onStopTyping();
     // Textul rămâne în câmp dacă trimiterea eșuează.
     onSend(body, () => setBody((current) => (current === body ? "" : current)));
   }
@@ -55,7 +65,12 @@ export function MessageComposer({ sending, rateLimited, onSend }: MessageCompose
             aria-label="Mesaj"
             aria-invalid={tooLong || undefined}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => {
+              setBody(event.target.value);
+              if (event.target.value) onTyping();
+              else onStopTyping();
+            }}
+            onBlur={onStopTyping}
             onKeyDown={onKeyDown}
           />
           <span className={`${styles.counter} ${tooLong ? styles.over : ""}`}>

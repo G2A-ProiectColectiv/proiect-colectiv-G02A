@@ -8,8 +8,12 @@ import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
 import { Icon } from "@/shared/components/Icon";
 import { useBlockUser } from "../hooks/useBlockUser";
 import { useHideConversation } from "../hooks/useHideConversation";
+import { usePresence } from "../realtime/usePresence";
+import { useChatSocket } from "../realtime/useChatSocket";
 import type { Conversation, ConversationTarget } from "../types";
 import { splitDisplayName } from "../utils/formatters";
+import { OnlineDot } from "./OnlineDot";
+import { TypingIndicator } from "./TypingIndicator";
 import styles from "./ConversationHeader.module.css";
 
 export interface ConversationHeaderProps {
@@ -27,6 +31,8 @@ export function ConversationHeader({ conversation }: ConversationHeaderProps) {
   const { user } = useAuth();
   const hide = useHideConversation();
   const block = useBlockUser(id);
+  const online = usePresence([otherParticipant.id]).has(otherParticipant.id);
+  const typing = useChatSocket().typingIn.has(id);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -59,15 +65,20 @@ export function ConversationHeader({ conversation }: ConversationHeaderProps) {
           <Icon name="chevron-left" size={24} />
         </Link>
 
-        <Avatar
-          {...splitDisplayName(otherParticipant.displayName)}
-          avatarUrl={otherParticipant.avatar}
-          size="md"
-        />
+        <span className={styles.avatar}>
+          <Avatar
+            {...splitDisplayName(otherParticipant.displayName)}
+            avatarUrl={otherParticipant.avatar}
+            size="md"
+          />
+          {online && <OnlineDot />}
+        </span>
 
         <div className={styles.info}>
           <h2 className={styles.name}>{otherParticipant.displayName}</h2>
-          {target.active ? (
+          {typing ? (
+            <TypingIndicator name={otherParticipant.displayName} />
+          ) : target.active ? (
             <Link className={styles.target} href={targetHref(target, user?.role === "TENANT")}>
               {target.title}
             </Link>

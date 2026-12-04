@@ -57,3 +57,21 @@ export interface MessagePage {
 export interface UnreadCount {
   count: number;
 }
+
+/** `/user/queue/messages`. */
+export interface RealtimeMessage {
+  message: Message;
+  conversation: { id: number; lastMessageAt: string };
+}
+
+/** `/user/queue/typing`. */
+export interface TypingEvent {
+  conversationId: number;
+  userId: number;
+  typing: boolean;
+}
+
+export interface Presence {
+  userId: number;
+  online: boolean;
+}

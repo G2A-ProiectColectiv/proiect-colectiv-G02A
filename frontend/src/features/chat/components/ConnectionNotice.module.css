@@ -1,0 +1,19 @@
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-accent-light);
+  font: var(--text-small);
+}
+
+@media (max-width: 720px) {
+  .notice {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+@media (max-width: 380px) {
+  .notice {
+    padding: var(--space-2) var(--space-3);
+    font-size: 13px;
+  }
+}

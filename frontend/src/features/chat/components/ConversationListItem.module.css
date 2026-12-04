@@ -21,6 +21,11 @@
   background: var(--color-primary-light);
 }
 
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .content {
   display: flex;
   flex: 1;
