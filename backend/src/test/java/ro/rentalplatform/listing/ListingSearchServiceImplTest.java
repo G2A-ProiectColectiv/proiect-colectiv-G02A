@@ -129,7 +129,11 @@ class ListingSearchServiceImplTest extends AbstractIntegrationTest {
     // ---- helpers ----
 
     private static ListingSearchCriteria criteria() {
-        return new ListingSearchCriteria(null, null, null, null, null, null, null, null, null, null);
+        return criteria(null, null, null, null, null, null, null, null, null, null);
+    }
+
+    private static ListingSearchCriteria withCurrency(Currency currency) {
+        return new ListingSearchCriteria(null, null, null, null, null, null, null, null, null, null, currency, null);
     }
 
     private Set<Long> search(ListingSearchCriteria criteria) {
@@ -160,55 +164,92 @@ class ListingSearchServiceImplTest extends AbstractIntegrationTest {
     @Test
     void filtersByPriceRange() {
         assertEquals(ids(apartmentFloreasca, apartmentCluj),
-                search(new ListingSearchCriteria(new BigDecimal("400"), null, null, null, null, null, null, null, null, null)));
+                search(criteria(new BigDecimal("400"), null, null, null, null, null, null, null, null, null)));
         assertEquals(ids(studioMilitari, apartmentCluj),
-                search(new ListingSearchCriteria(null, new BigDecimal("450"), null, null, null, null, null, null, null, null)));
+                search(criteria(null, new BigDecimal("450"), null, null, null, null, null, null, null, null)));
     }
 
     @Test
     void filtersByType() {
         assertEquals(ids(apartmentFloreasca, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, PropertyType.APARTMENT, null, null, null, null, null, null, null)));
+                search(criteria(null, null, PropertyType.APARTMENT, null, null, null, null, null, null, null)));
     }
 
     @Test
     void filtersByMinimumRoomsAndBathrooms() {
         assertEquals(ids(apartmentFloreasca, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, (short) 2, null, null, null, null, null, null)));
+                search(criteria(null, null, null, (short) 2, null, null, null, null, null, null)));
         assertEquals(ids(apartmentFloreasca),
-                search(new ListingSearchCriteria(null, null, null, null, (short) 2, null, null, null, null, null)));
+                search(criteria(null, null, null, null, (short) 2, null, null, null, null, null)));
     }
 
     @Test
     void filtersByAreaRange() {
         assertEquals(ids(apartmentFloreasca, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, null, null, new BigDecimal("50"), null, null, null, null)));
+                search(criteria(null, null, null, null, null, new BigDecimal("50"), null, null, null, null)));
         assertEquals(ids(studioMilitari, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, new BigDecimal("60"), null, null, null)));
+                search(criteria(null, null, null, null, null, null, new BigDecimal("60"), null, null, null)));
     }
 
     @Test
     void cityIgnoresCaseDiacriticsAndDashes() {
         assertEquals(ids(studioMilitari, apartmentFloreasca),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, null, "bucuresti", null, null)));
+                search(criteria(null, null, null, null, null, null, null, "bucuresti", null, null)));
         assertEquals(ids(apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, null, "CLUJ napoca", null, null)));
+                search(criteria(null, null, null, null, null, null, null, "CLUJ napoca", null, null)));
     }
 
     @Test
     void amenitiesMustAllBePresent() {
         assertEquals(ids(apartmentFloreasca, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, null, null,
+                search(criteria(null, null, null, null, null, null, null, null,
                         Set.of(Amenity.PARKING), null)));
         assertEquals(ids(apartmentFloreasca),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, null, null,
+                search(criteria(null, null, null, null, null, null, null, null,
                         Set.of(Amenity.PARKING, Amenity.BALCONY), null)));
+    }
+
+    @Test
+    void ronAndEurListingsAreNeverMixed() {
+        Listing inRon = listing(landlord, "Apartament în lei", PropertyType.APARTMENT, "2500", 2, 1, "50",
+                "București", Set.of(), LocalDate.of(2026, 12, 1), 44.45, 26.08);
+        inRon.setCurrency(Currency.RON);
+        inRon = save(inRon);
+
+        assertEquals(ids(inRon), search(withCurrency(Currency.RON)));
+        assertEquals(ids(studioMilitari, apartmentFloreasca, apartmentCluj), search(withCurrency(Currency.EUR)));
+        // fără monedă, apar anunțurile din ambele monede
+        assertEquals(ids(studioMilitari, apartmentFloreasca, apartmentCluj, inRon), search(criteria()));
+    }
+
+    @Test
+    void priceRangeAppliesOnlyWithinTheChosenCurrency() {
+        Listing inRon = listing(landlord, "Apartament în lei", PropertyType.APARTMENT, "400", 2, 1, "50",
+                "București", Set.of(), LocalDate.of(2026, 12, 1), 44.45, 26.08);
+        inRon.setCurrency(Currency.RON);
+        inRon = save(inRon);
+
+        ListingSearchCriteria eurUpTo500 = new ListingSearchCriteria(null, new BigDecimal("500"), null, null, null,
+                null, null, null, null, null, Currency.EUR, null);
+
+        // 400 RON nu intră într-un plafon de 500 EUR, deși numeric ar încăpea
+        assertEquals(ids(studioMilitari, apartmentCluj), search(eurUpTo500));
+        assertEquals(false, search(eurUpTo500).contains(inRon.getId()));
+    }
+
+    @Test
+    void countsOnlyListingsCreatedAfterTheGivenMoment() {
+        ListingSearchCriteria all = criteria();
+
+        assertEquals(3, searchService.count(all));
+        assertEquals(0, searchService.count(all.withCreatedAfter(java.time.Instant.now().plusSeconds(60))));
+        assertEquals(3, searchService.count(all.withCreatedAfter(java.time.Instant.now().minusSeconds(3600))));
     }
 
     @Test
     void filtersByAvailabilityDate() {
         assertEquals(ids(studioMilitari, apartmentCluj),
-                search(new ListingSearchCriteria(null, null, null, null, null, null, null, null, null,
+                search(criteria(null, null, null, null, null, null, null, null, null,
                         LocalDate.of(2026, 12, 31))));
     }
 
@@ -217,10 +258,10 @@ class ListingSearchServiceImplTest extends AbstractIntegrationTest {
     @Test
     void combinedFiltersMustAllMatch() {
         assertEquals(ids(apartmentCluj),
-                search(new ListingSearchCriteria(null, new BigDecimal("500"), PropertyType.APARTMENT, null, null,
+                search(criteria(null, new BigDecimal("500"), PropertyType.APARTMENT, null, null,
                         null, null, "Cluj-Napoca", Set.of(Amenity.PARKING), null)));
         assertEquals(Set.of(),
-                search(new ListingSearchCriteria(new BigDecimal("1000"), null, PropertyType.APARTMENT, null, null,
+                search(criteria(new BigDecimal("1000"), null, PropertyType.APARTMENT, null, null,
                         null, null, "București", null, null)));
     }
 
@@ -274,7 +315,7 @@ class ListingSearchServiceImplTest extends AbstractIntegrationTest {
     void mapAppliesTheSameFiltersAsTheList() {
         // HARTA-03
         List<ListingMapMarkerDto> markers = searchService.findForMap(
-                new ListingSearchCriteria(null, null, PropertyType.STUDIO, null, null, null, null, null, null, null),
+                criteria(null, null, PropertyType.STUDIO, null, null, null, null, null, null, null),
                 BUCHAREST);
 
         assertEquals(1, markers.size());
@@ -293,5 +334,14 @@ class ListingSearchServiceImplTest extends AbstractIntegrationTest {
         listingRepository.saveAll(many);
 
         assertEquals(ListingSearchService.MAX_MAP_MARKERS, searchService.findForMap(criteria(), BUCHAREST).size());
+    }
+
+    /** Criterii fără moneda și fără {@code createdAfter}, ca testele vechi să rămână scurte. */
+    private static ListingSearchCriteria criteria(BigDecimal minPrice, BigDecimal maxPrice, PropertyType type,
+                                                  Short minRooms, Short minBathrooms, BigDecimal minArea,
+                                                  BigDecimal maxArea, String city, Set<Amenity> amenities,
+                                                  LocalDate availableBy) {
+        return new ListingSearchCriteria(minPrice, maxPrice, type, minRooms, minBathrooms, minArea, maxArea,
+                city, amenities, availableBy, null, null);
     }
 }

@@ -15,6 +15,7 @@ import ro.rentalplatform.common.dto.PageResponse;
 import ro.rentalplatform.common.exception.NotFoundException;
 import ro.rentalplatform.listing.controller.ListingSearchController;
 import ro.rentalplatform.listing.domain.Amenity;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.listing.dto.ListingSearchCriteria;
 import ro.rentalplatform.listing.service.ListingSearchService;
@@ -112,6 +113,7 @@ class ListingSearchControllerTest {
         mockMvc.perform(get("/api/listings")
                 .param("minPrice", "100")
                 .param("maxPrice", "500")
+                .param("currency", "EUR")
                 .param("type", "APARTMENT")
                 .param("minRooms", "2")
                 .param("minBathrooms", "1")
@@ -133,6 +135,7 @@ class ListingSearchControllerTest {
         assertEquals("Cluj-Napoca", criteria.city());
         assertEquals(Set.of(Amenity.PARKING, Amenity.BALCONY), criteria.amenities());
         assertEquals(LocalDate.of(2026, 12, 31), criteria.availableBy());
+        assertEquals(Currency.EUR, criteria.currency());
     }
 
     @Test
@@ -158,13 +161,45 @@ class ListingSearchControllerTest {
 
     @Test
     void sortsByAllowedFieldAndCapsPageSize() throws Exception {
-        mockMvc.perform(get("/api/listings").param("sort", "price,asc").param("page", "3").param("size", "1000"))
+        mockMvc.perform(get("/api/listings").param("currency", "RON")
+                .param("sort", "price,asc").param("page", "3").param("size", "1000"))
             .andExpect(status().isOk());
 
         Pageable pageable = capturedPageable();
         assertEquals(Sort.Direction.ASC, pageable.getSort().getOrderFor("price").getDirection());
         assertEquals(3, pageable.getPageNumber());
         assertEquals(100, pageable.getPageSize());
+    }
+
+    // ---- moneda (2.9) ----
+
+    @Test
+    void priceFilterWithoutCurrencyReturns400OnTheCurrencyField() throws Exception {
+        mockMvc.perform(get("/api/listings").param("minPrice", "100"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'currency')]").exists());
+        mockMvc.perform(get("/api/listings").param("maxPrice", "500"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'currency')]").exists());
+        mockMvc.perform(get("/api/listings/map").param("bbox", "44.33,25.96,44.55,26.25").param("minPrice", "1"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'currency')]").exists());
+    }
+
+    @Test
+    void currencyAloneAndWithoutPriceIsAccepted() throws Exception {
+        mockMvc.perform(get("/api/listings").param("currency", "RON")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/listings")).andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/listings").param("currency", "USD")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void sortingByPriceWithoutCurrencyReturns400OnTheSortField() throws Exception {
+        mockMvc.perform(get("/api/listings").param("sort", "price,asc"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'sort')]").exists());
+        mockMvc.perform(get("/api/listings").param("sort", "createdAt,asc")).andExpect(status().isOk());
     }
 
     @Test

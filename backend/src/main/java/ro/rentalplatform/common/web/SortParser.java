@@ -28,6 +28,15 @@ public final class SortParser {
      * @param defaultSort   sortarea folosită când parametrul lipsește
      */
     public static Sort parse(String value, Set<String> allowedFields, Sort defaultSort) {
+        return parse(value, allowedFields, defaultSort, Set.of(), true);
+    }
+
+    /**
+     * Ca {@link #parse(String, Set, Sort)}, dar câmpurile din {@code currencyFields} (prețul, bugetul) se pot sorta
+     * doar când filtrul de monedă e ales ({@code currencyPresent}); altfel 400 la câmpul {@code sort} (CAUT-18).
+     */
+    public static Sort parse(String value, Set<String> allowedFields, Sort defaultSort,
+                             Set<String> currencyFields, boolean currencyPresent) {
         if (value == null || value.isBlank()) {
             return withIdTieBreaker(defaultSort);
         }
@@ -41,6 +50,10 @@ public final class SortParser {
         if (!allowedFields.contains(field)) {
             throw invalid("Nu se poate sorta după „" + field + "”. Câmpuri permise: "
                     + String.join(", ", allowedFields.stream().sorted().toList()) + ".");
+        }
+
+        if (!currencyPresent && currencyFields.contains(field)) {
+            throw invalid("Sortarea după „" + field + "” cere alegerea monedei (parametrul currency).");
         }
 
         Sort.Direction direction = Sort.Direction.ASC;

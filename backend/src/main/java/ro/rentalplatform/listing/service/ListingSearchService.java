@@ -23,6 +23,9 @@ public interface ListingSearchService {
     /** Căutare paginată, doar anunțuri ACTIVE ale proprietarilor activi (CAUT-01, CAUT-05). */
     PageResponse<ListingSummaryDto> search(ListingSearchCriteria criteria, Pageable pageable);
 
+    /** Câte anunțuri ACTIVE se potrivesc filtrelor, fără să le încarce (folosit la căutările salvate). */
+    long count(ListingSearchCriteria criteria);
+
     /**
      * Detaliile publice ale unui anunț (DET-01).
      * Anunț inexistent sau care nu e ACTIVE → 404 (DET-04).

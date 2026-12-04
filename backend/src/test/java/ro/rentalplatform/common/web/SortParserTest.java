@@ -57,4 +57,19 @@ class SortParserTest {
     void tooManyPartsAreRejected() {
         assertThrows(BadRequestException.class, () -> SortParser.parse("price,asc,extra", ALLOWED, DEFAULT));
     }
+
+    @Test
+    void currencyDependentFieldNeedsTheCurrencyFilter() {
+        Set<String> currencyFields = Set.of("price");
+
+        BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> SortParser.parse("price,asc", ALLOWED, DEFAULT, currencyFields, false));
+        assertEquals("sort", ex.getFieldErrors().get(0).field());
+
+        assertEquals(List.of("price,ASC", "id,ASC"),
+                describe(SortParser.parse("price,asc", ALLOWED, DEFAULT, currencyFields, true)));
+        // câmpurile fără monedă nu sunt afectate
+        assertEquals(List.of("createdAt,ASC", "id,ASC"),
+                describe(SortParser.parse("createdAt,asc", ALLOWED, DEFAULT, currencyFields, false)));
+    }
 }

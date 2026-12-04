@@ -2,7 +2,9 @@ package ro.rentalplatform.rentalrequest.dto;
 
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.format.annotation.DateTimeFormat;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
+import ro.rentalplatform.rentalrequest.validation.BudgetRequiresCurrency;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,7 +18,9 @@ import java.time.LocalDate;
  * @param minRooms    cererea trebuie să ceară cel puțin atâtea camere
  * @param desiredFrom cererea trebuie să înceapă cel mai devreme la această dată ({@code desiredFrom >= dată}),
  *                    adică după ce locuința proprietarului devine disponibilă
+ * @param currency    moneda bugetului cererii; {@code minBudget}/{@code maxBudget} cer {@code currency} (CAUT-17)
  */
+@BudgetRequiresCurrency
 public record RentalRequestSearchCriteria(
         PropertyType type,
 
@@ -34,6 +38,8 @@ public record RentalRequestSearchCriteria(
         Short minRooms,
 
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-        LocalDate desiredFrom
+        LocalDate desiredFrom,
+
+        Currency currency
 ) {
 }
