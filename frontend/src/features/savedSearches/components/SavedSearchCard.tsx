@@ -9,7 +9,7 @@ import { Icon } from "@/shared/components/Icon";
 import { useChangeAlertFrequency } from "../hooks/useChangeAlertFrequency";
 import { useDeleteSavedSearch } from "../hooks/useDeleteSavedSearch";
 import { useMarkSearchSeen } from "../hooks/useMarkSearchSeen";
-import type { SavedSearch } from "../types";
+import type { AlertFrequency, SavedSearch } from "../types";
 import { buildSearchUrl } from "../utils/buildSearchUrl";
 import { describeFilters } from "../utils/describeFilters";
 import { EditSavedSearchDialog } from "./EditSavedSearchDialog";
@@ -24,6 +24,15 @@ export function SavedSearchCard({ search }: { search: SavedSearch }) {
   const [confirming, setConfirming] = useState(false);
   const chips = describeFilters(search.filters);
   const selectId = `frequency-${search.id}`;
+  const current = frequency.isPending ? frequency.variables : search.frequency;
+  const alertsOn = current !== "OFF";
+  // La repornire revine frecvența de dinainte de oprire (cât pagina e deschisă).
+  const [lastFrequency, setLastFrequency] = useState<AlertFrequency>("DAILY");
+
+  function toggleAlerts() {
+    if (alertsOn) setLastFrequency(current);
+    frequency.mutate(alertsOn ? "OFF" : lastFrequency);
+  }
 
   return (
     <article className={styles.card}>
@@ -60,14 +69,31 @@ export function SavedSearchCard({ search }: { search: SavedSearch }) {
       )}
 
       <footer className={styles.footer}>
-        <div className={styles.frequency}>
-          <label htmlFor={selectId}>Alerte</label>
-          <FrequencySelect
-            id={selectId}
-            value={frequency.isPending ? frequency.variables : search.frequency}
+        <div className={styles.alerts}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={alertsOn}
+            aria-label={`Alerte pe email pentru „${search.name}”`}
+            className={styles.switch}
             disabled={frequency.isPending}
-            onChange={(value) => frequency.mutate(value)}
-          />
+            onClick={toggleAlerts}
+          >
+            <span className={styles.track} />
+            <span aria-hidden="true">{alertsOn ? "Alerte pornite" : "Alerte oprite"}</span>
+          </button>
+
+          {alertsOn && (
+            <div className={styles.frequency}>
+              <label htmlFor={selectId}>Frecvență</label>
+              <FrequencySelect
+                id={selectId}
+                value={current}
+                disabled={frequency.isPending}
+                onChange={(value) => frequency.mutate(value)}
+              />
+            </div>
+          )}
         </div>
         <div className={styles.actions}>
           <Button

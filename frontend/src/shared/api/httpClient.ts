@@ -3,6 +3,8 @@ import { clearToken, getToken } from "@/shared/auth/tokenCookie";
 
 const LOGIN_PATH = "/login";
 const AUTH_PAGES = [LOGIN_PATH, "/register"];
+/** Rute care merg fără autentificare: un token expirat din cookie nu trebuie să le strice. */
+const ANONYMOUS_PATHS = ["/alerts/unsubscribe"];
 
 /**
  * Singurul client HTTP al aplicației. Nicio componentă nu importă Axios direct.
@@ -11,7 +13,7 @@ const AUTH_PAGES = [LOGIN_PATH, "/register"];
 export const httpClient = axios.create({ baseURL: "/api" });
 
 httpClient.interceptors.request.use((config) => {
-  const token = getToken();
+  const token = ANONYMOUS_PATHS.includes(config.url ?? "") ? null : getToken();
   if (token) config.headers.set("Authorization", `Bearer ${token}`);
   return config;
 });

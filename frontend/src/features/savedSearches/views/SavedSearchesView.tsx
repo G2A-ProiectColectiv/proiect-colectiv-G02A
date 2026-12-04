@@ -51,6 +51,14 @@ export function SavedSearchesView() {
       )}
 
       {query.data && query.data.length > 0 && <SavedSearchList searches={query.data} />}
+
+      {query.data && query.data.length > 0 && (
+        <p className={styles.note}>
+          <Icon name="mail" />
+          Fiecare email de alertă conține un link de dezabonare. Îl poți folosi fără să te
+          autentifici.
+        </p>
+      )}
     </main>
   );
 }
