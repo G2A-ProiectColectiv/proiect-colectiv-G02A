@@ -3,9 +3,12 @@ package ro.rentalplatform.listing.dto;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.format.annotation.DateTimeFormat;
 import ro.rentalplatform.listing.domain.Amenity;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
+import ro.rentalplatform.listing.validation.PriceRequiresCurrency;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Set;
 
@@ -16,7 +19,12 @@ import java.util.Set;
  * @param amenities  toate dotările din listă trebuie să existe la anunț
  *                   ({@code ?amenities=PARKING&amenities=BALCONY} sau {@code ?amenities=PARKING,BALCONY})
  * @param availableBy anunțul trebuie să fie disponibil cel târziu la această dată ({@code availableFrom <= availableBy})
+ * @param currency    moneda prețului ({@code RON} sau {@code EUR}); nu există conversie între monede, deci
+ *                    {@code minPrice}/{@code maxPrice} cer {@code currency} (CAUT-17)
+ * @param createdAfter folosit intern de căutările salvate (anunțuri create după acest moment); nu se salvează
+ *                    în filtre
  */
+@PriceRequiresCurrency
 public record ListingSearchCriteria(
         @PositiveOrZero(message = "Prețul minim trebuie să fie 0 sau mai mare.")
         BigDecimal minPrice,
@@ -43,6 +51,15 @@ public record ListingSearchCriteria(
         Set<Amenity> amenities,
 
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-        LocalDate availableBy
+        LocalDate availableBy,
+
+        Currency currency,
+
+        Instant createdAfter
 ) {
+
+    public ListingSearchCriteria withCreatedAfter(Instant moment) {
+        return new ListingSearchCriteria(minPrice, maxPrice, type, minRooms, minBathrooms, minArea, maxArea,
+                city, amenities, availableBy, currency, moment);
+    }
 }

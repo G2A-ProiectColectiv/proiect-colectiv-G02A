@@ -113,11 +113,11 @@ class RentalRequestSearchServiceImplTest extends AbstractIntegrationTest {
     // ---- helpers ----
 
     private static RentalRequestSearchCriteria criteria() {
-        return new RentalRequestSearchCriteria(null, null, null, null, null, null, null);
+        return criteria(null, null, null, null, null, null, null);
     }
 
     private static RentalRequestSearchCriteria budget(String min, String max) {
-        return new RentalRequestSearchCriteria(null,
+        return criteria(null,
                 min == null ? null : new BigDecimal(min), max == null ? null : new BigDecimal(max),
                 null, null, null, null);
     }
@@ -172,42 +172,42 @@ class RentalRequestSearchServiceImplTest extends AbstractIntegrationTest {
     @Test
     void filtersByType() {
         assertEquals(ids(apartmentMarasti, bigApartment),
-                search(new RentalRequestSearchCriteria(PropertyType.APARTMENT, null, null, null, null, null, null)));
+                search(criteria(PropertyType.APARTMENT, null, null, null, null, null, null)));
     }
 
     @Test
     void cityIgnoresCaseDiacriticsAndDashes() {
         assertEquals(ids(apartmentMarasti),
-                search(new RentalRequestSearchCriteria(null, null, null, "cluj napoca", null, null, null)));
+                search(criteria(null, null, null, "cluj napoca", null, null, null)));
         assertEquals(ids(studioMilitari, bigApartment),
-                search(new RentalRequestSearchCriteria(null, null, null, "BUCURESTI", null, null, null)));
+                search(criteria(null, null, null, "BUCURESTI", null, null, null)));
     }
 
     @Test
     void areaMatchesPartOfTheTextWithoutDiacritics() {
         assertEquals(ids(apartmentMarasti),
-                search(new RentalRequestSearchCriteria(null, null, null, null, "marasti", null, null)));
+                search(criteria(null, null, null, null, "marasti", null, null)));
         assertEquals(ids(studioMilitari),
-                search(new RentalRequestSearchCriteria(null, null, null, null, "metrou", null, null)));
+                search(criteria(null, null, null, null, "metrou", null, null)));
     }
 
     @Test
     void filtersByMinimumRooms() {
         assertEquals(ids(apartmentMarasti, bigApartment),
-                search(new RentalRequestSearchCriteria(null, null, null, null, null, (short) 2, null)));
+                search(criteria(null, null, null, null, null, (short) 2, null)));
     }
 
     @Test
     void filtersByStartDate() {
         // requests that start on or after the date the landlord's home is free
         assertEquals(ids(studioMilitari, apartmentMarasti),
-                search(new RentalRequestSearchCriteria(null, null, null, null, null, null, LocalDate.of(2027, 1, 1))));
+                search(criteria(null, null, null, null, null, null, LocalDate.of(2027, 1, 1))));
     }
 
     @Test
     void combinedFiltersMustAllMatch() {
         assertEquals(ids(bigApartment),
-                search(new RentalRequestSearchCriteria(PropertyType.APARTMENT, new BigDecimal("700"), null,
+                search(criteria(PropertyType.APARTMENT, new BigDecimal("700"), null,
                         "București", null, (short) 3, null)));
     }
 
@@ -238,5 +238,12 @@ class RentalRequestSearchServiceImplTest extends AbstractIntegrationTest {
         assertThrows(NotFoundException.class, () -> searchService.getDetails(found.getId(), true));
         assertThrows(NotFoundException.class, () -> searchService.getDetails(ofBlockedTenant.getId(), true));
         assertThrows(NotFoundException.class, () -> searchService.getDetails(999_999L, true));
+    }
+
+    /** Criterii fără moneda, ca testele vechi să rămână scurte. */
+    private static RentalRequestSearchCriteria criteria(PropertyType type, BigDecimal minBudget,
+                                                        BigDecimal maxBudget, String city, String area,
+                                                        Short minRooms, LocalDate desiredFrom) {
+        return new RentalRequestSearchCriteria(type, minBudget, maxBudget, city, area, minRooms, desiredFrom, null);
     }
 }

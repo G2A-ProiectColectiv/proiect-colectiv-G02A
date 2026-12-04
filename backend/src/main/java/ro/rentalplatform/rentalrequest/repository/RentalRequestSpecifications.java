@@ -3,6 +3,7 @@ package ro.rentalplatform.rentalrequest.repository;
 import jakarta.persistence.criteria.Join;
 import org.springframework.data.jpa.domain.Specification;
 import ro.rentalplatform.common.search.TextSearch;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.rentalrequest.domain.RentalRequest;
 import ro.rentalplatform.rentalrequest.domain.RequestStatus;
@@ -38,6 +39,7 @@ public final class RentalRequestSpecifications {
             specs.add(inArea(criteria.area()));
             specs.add(minRooms(criteria.minRooms()));
             specs.add(desiredFromOnOrAfter(criteria.desiredFrom()));
+            specs.add(currency(criteria.currency()));
         }
         return Specification.allOf(specs.stream().filter(Objects::nonNull).toList());
     }
@@ -104,6 +106,14 @@ public final class RentalRequestSpecifications {
             return null;
         }
         return (root, query, cb) -> cb.greaterThanOrEqualTo(root.get("rooms"), value);
+    }
+
+    /** Doar cererile cu bugetul în moneda aleasă; nu există conversie între monede (CAUT-17). */
+    public static Specification<RentalRequest> currency(Currency currency) {
+        if (currency == null) {
+            return null;
+        }
+        return (root, query, cb) -> cb.equal(root.get("currency"), currency);
     }
 
     public static Specification<RentalRequest> desiredFromOnOrAfter(LocalDate date) {

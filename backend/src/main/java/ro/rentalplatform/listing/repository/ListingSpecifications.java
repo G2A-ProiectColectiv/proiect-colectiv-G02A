@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import ro.rentalplatform.common.search.TextSearch;
 import ro.rentalplatform.listing.domain.Amenity;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.Listing;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.domain.PropertyType;
@@ -14,6 +15,7 @@ import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -46,6 +48,8 @@ public final class ListingSpecifications {
             specs.add(inCity(criteria.city()));
             specs.add(hasAllAmenities(criteria.amenities()));
             specs.add(availableBy(criteria.availableBy()));
+            specs.add(currency(criteria.currency()));
+            specs.add(createdAfter(criteria.createdAfter()));
         }
         return allOf(specs);
     }
@@ -145,6 +149,22 @@ public final class ListingSpecifications {
             return null;
         }
         return (root, query, cb) -> cb.lessThanOrEqualTo(root.get("availableFrom"), date);
+    }
+
+    /** Doar anunțurile în moneda aleasă; nu există conversie între monede (CAUT-17). */
+    public static Specification<Listing> currency(Currency currency) {
+        if (currency == null) {
+            return null;
+        }
+        return (root, query, cb) -> cb.equal(root.get("currency"), currency);
+    }
+
+    /** Anunțurile create după momentul dat (pentru „anunțuri noi” la căutările salvate). */
+    public static Specification<Listing> createdAfter(Instant moment) {
+        if (moment == null) {
+            return null;
+        }
+        return (root, query, cb) -> cb.greaterThan(root.get("createdAt"), moment);
     }
 
     /** Anunțurile din dreptunghiul vizibil pe hartă (HARTA-04). */

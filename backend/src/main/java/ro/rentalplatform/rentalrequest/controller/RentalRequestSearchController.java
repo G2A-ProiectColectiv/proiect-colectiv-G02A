@@ -35,6 +35,8 @@ import java.util.Set;
 public class RentalRequestSearchController {
 
     private static final Set<String> SORT_FIELDS = Set.of("createdAt", "budgetMin", "budgetMax", "desiredFrom");
+    /** Bugetele în monede diferite nu se pot compara, deci sortarea după buget cere moneda (CAUT-18). */
+    private static final Set<String> CURRENCY_SORT_FIELDS = Set.of("budgetMin", "budgetMax");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
     private static final int DEFAULT_PAGE_SIZE = 12;
     private static final int MAX_PAGE_SIZE = 100;
@@ -56,7 +58,8 @@ public class RentalRequestSearchController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE) int size
     ) {
-        Sort parsedSort = SortParser.parse(sort, SORT_FIELDS, DEFAULT_SORT);
+        Sort parsedSort = SortParser.parse(sort, SORT_FIELDS, DEFAULT_SORT,
+                CURRENCY_SORT_FIELDS, criteria.currency() != null);
         Pageable pageable = PageRequest.of(
                 Math.max(0, page),
                 Math.min(Math.max(1, size), MAX_PAGE_SIZE),

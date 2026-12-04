@@ -12,6 +12,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import ro.rentalplatform.common.dto.PageResponse;
+import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.rentalrequest.controller.RentalRequestSearchController;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestSearchCriteria;
@@ -66,6 +67,7 @@ class RentalRequestSearchControllerTest {
                 .param("type", "APARTMENT")
                 .param("minBudget", "300")
                 .param("maxBudget", "500")
+                .param("currency", "EUR")
                 .param("city", "Cluj-Napoca")
                 .param("area", "Mărăști")
                 .param("minRooms", "2")
@@ -81,7 +83,26 @@ class RentalRequestSearchControllerTest {
         assertEquals(new BigDecimal("500"), criteria.getValue().maxBudget());
         assertEquals("Mărăști", criteria.getValue().area());
         assertEquals(LocalDate.of(2027, 1, 1), criteria.getValue().desiredFrom());
+        assertEquals(Currency.EUR, criteria.getValue().currency());
         assertEquals(Sort.Direction.DESC, pageable.getValue().getSort().getOrderFor("budgetMax").getDirection());
+    }
+
+    @Test
+    void budgetFilterWithoutCurrencyReturns400OnTheCurrencyField() throws Exception {
+        mockMvc.perform(get("/api/requests").param("minBudget", "300"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'currency')]").exists());
+        mockMvc.perform(get("/api/requests").param("maxBudget", "500"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'currency')]").exists());
+    }
+
+    @Test
+    void sortingByBudgetWithoutCurrencyReturns400OnTheSortField() throws Exception {
+        mockMvc.perform(get("/api/requests").param("sort", "budgetMax,desc"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors[?(@.field == 'sort')]").exists());
+        mockMvc.perform(get("/api/requests").param("sort", "desiredFrom,asc")).andExpect(status().isOk());
     }
 
     @Test

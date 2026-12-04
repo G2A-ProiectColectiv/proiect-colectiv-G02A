@@ -44,6 +44,12 @@ public class ListingSearchServiceImpl implements ListingSearchService {
 
     @Override
     @Transactional(readOnly = true)
+    public long count(ListingSearchCriteria criteria) {
+        return listingRepository.count(ListingSpecifications.fromCriteria(criteria));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ListingDetailsDto getPublicDetails(Long id, boolean viewerAuthenticated) {
         Listing listing = listingRepository.findById(id)
                 .filter(candidate -> candidate.getStatus() == ListingStatus.ACTIVE)
