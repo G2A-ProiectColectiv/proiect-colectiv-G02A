@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Date;
 
 @Service
@@ -48,5 +49,16 @@ public class JwtServiceImpl implements JwtService {
                 claims.get("email", String.class),
                 claims.get("role", String.class)
         );
+    }
+
+    @Override
+    public Instant getExpiration(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getExpiration()
+                .toInstant();
     }
 }

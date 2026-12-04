@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import ro.rentalplatform.chat.controller.ChatUnreadController;
 import ro.rentalplatform.chat.controller.ConversationController;
 import ro.rentalplatform.chat.controller.MessageController;
+import ro.rentalplatform.chat.realtime.PresenceService;
 import ro.rentalplatform.chat.service.ConversationService;
 import ro.rentalplatform.chat.service.MessageService;
 import ro.rentalplatform.chat.service.UnreadMessageCounter;
@@ -43,6 +44,9 @@ class ChatControllerTest {
 
     @MockitoBean
     private UnreadMessageCounter unreadMessageCounter;
+
+    @MockitoBean
+    private PresenceService presenceService;
 
     @MockitoBean
     private CurrentUserProvider currentUserProvider;

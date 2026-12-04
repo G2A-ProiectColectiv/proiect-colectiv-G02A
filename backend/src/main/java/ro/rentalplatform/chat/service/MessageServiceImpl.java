@@ -10,6 +10,7 @@ import ro.rentalplatform.chat.dto.MessageDto;
 import ro.rentalplatform.chat.dto.MessagePageResponse;
 import ro.rentalplatform.chat.dto.SendMessageRequest;
 import ro.rentalplatform.chat.event.MessageSentEvent;
+import ro.rentalplatform.chat.event.MessagesReadEvent;
 import ro.rentalplatform.chat.mapper.ChatMapper;
 import ro.rentalplatform.chat.policy.ConversationAccess;
 import ro.rentalplatform.chat.policy.ConversationAccessPolicy;
@@ -98,7 +99,10 @@ public class MessageServiceImpl implements MessageService {
     public void markRead(Long conversationId) {
         Long userId = currentUserId();
         accessPolicy.requireParticipant(conversationId, userId);
-        messageRepository.markAllRead(conversationId, userId, Instant.now());
+        int marked = messageRepository.markAllRead(conversationId, userId, Instant.now());
+        if (marked > 0) {
+            eventPublisher.publishEvent(new MessagesReadEvent(conversationId, userId));
+        }
     }
 
     private Long currentUserId() {

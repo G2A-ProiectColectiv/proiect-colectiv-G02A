@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ro.rentalplatform.chat.domain.Conversation;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -64,4 +65,12 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
                                where s.id.conversationId = c.id and s.id.userId = :userId and s.hidden = true)
             """)
     Page<ConversationSummaryProjection> findSummaries(@Param("userId") Long userId, Pageable pageable);
+
+    /** Utilizatorii cu care {@code userId} are cel puțin o conversație (pentru „scrie…” și „online”). */
+    @Query("""
+            select distinct case when c.tenantId = :userId then c.landlordId else c.tenantId end
+            from Conversation c
+            where c.tenantId = :userId or c.landlordId = :userId
+            """)
+    List<Long> findPartnerIds(@Param("userId") Long userId);
 }
