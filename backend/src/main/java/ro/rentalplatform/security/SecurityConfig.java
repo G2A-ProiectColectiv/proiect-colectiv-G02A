@@ -52,6 +52,8 @@ public class SecurityConfig {
                         // Chatul (CHAT-18): doar chiriași și proprietari, adminul primește 403.
                         .requestMatchers("/api/conversations/**", "/api/chat/**")
                                 .hasAnyRole("TENANT", "LANDLORD")
+                        // Dezabonarea din email funcționează fără autentificare (ALERT-09).
+                        .requestMatchers("/api/alerts/unsubscribe", "/api/alerts/unsubscribe/**").permitAll()
                         // Căutările salvate: doar chiriași (CAUT-10).
                         .requestMatchers("/api/saved-searches/**").hasRole("TENANT")
                         .anyRequest().authenticated())

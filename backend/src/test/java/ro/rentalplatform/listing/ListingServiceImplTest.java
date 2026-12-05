@@ -19,6 +19,7 @@ import ro.rentalplatform.listing.domain.Amenity;
 import ro.rentalplatform.listing.domain.Listing;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.domain.PropertyType;
+import ro.rentalplatform.listing.event.ListingActivatedEvent;
 import ro.rentalplatform.listing.event.ListingsDeletedEvent;
 import ro.rentalplatform.listing.mapper.ListingMapper;
 import ro.rentalplatform.listing.repository.ListingRepository;
@@ -43,6 +44,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static ro.rentalplatform.listing.ListingTestData.MAPS_URL;
@@ -255,6 +257,43 @@ class ListingServiceImplTest {
         service.changeStatus(LISTING_ID, ListingStatus.RENTED);
 
         assertEquals(ListingStatus.RENTED, listing.getStatus());
+    }
+
+    @Test
+    void createPublishesANewListingEventForAlerts() {
+        loggedInAs(OWNER_ID);
+        when(userRepository.findById(OWNER_ID)).thenReturn(Optional.of(owner));
+        when(locationService.parse(anyString())).thenReturn(new Coordinates(44.4268, 26.1025));
+        when(listingRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        service.create(createDto(MAPS_URL, Set.of()));
+
+        verify(eventPublisher).publishEvent(new ListingActivatedEvent(null, ListingActivatedEvent.Reason.NEW));
+    }
+
+    @Test
+    void reactivatingAListingPublishesAReactivatedEvent() {
+        loggedInAs(OWNER_ID);
+        for (ListingStatus inactive : new ListingStatus[] {ListingStatus.RENTED, ListingStatus.UNAVAILABLE}) {
+            Listing listing = existing(inactive);
+            when(listingRepository.save(listing)).thenReturn(listing);
+
+            service.changeStatus(LISTING_ID, ListingStatus.ACTIVE);
+        }
+
+        verify(eventPublisher, times(2)).publishEvent(
+                new ListingActivatedEvent(LISTING_ID, ListingActivatedEvent.Reason.REACTIVATED));
+    }
+
+    @Test
+    void deactivatingAListingPublishesNoActivationEvent() {
+        loggedInAs(OWNER_ID);
+        Listing listing = existing(ListingStatus.ACTIVE);
+        when(listingRepository.save(listing)).thenReturn(listing);
+
+        service.changeStatus(LISTING_ID, ListingStatus.RENTED);
+
+        verify(eventPublisher, never()).publishEvent(any(ListingActivatedEvent.class));
     }
 
     @Test

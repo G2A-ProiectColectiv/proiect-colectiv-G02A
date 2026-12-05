@@ -151,6 +151,15 @@ public final class ListingSpecifications {
         return (root, query, cb) -> cb.lessThanOrEqualTo(root.get("availableFrom"), date);
     }
 
+    /** Anunțul cu id-ul dat; împreună cu {@link #fromCriteria} verifică dacă anunțul apare într-o căutare. */
+    public static Specification<Listing> hasId(Long id) {
+        return (root, query, cb) -> cb.equal(root.get("id"), id);
+    }
+
+    public static Specification<Listing> hasIdIn(Collection<Long> ids) {
+        return (root, query, cb) -> root.get("id").in(ids);
+    }
+
     /** Doar anunțurile în moneda aleasă; nu există conversie între monede (CAUT-17). */
     public static Specification<Listing> currency(Currency currency) {
         if (currency == null) {

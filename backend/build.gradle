@@ -45,6 +45,9 @@ dependencies {
 
 	implementation 'com.bucket4j:bucket4j_jdk17-core:8.14.0'
 
+	implementation 'net.javacrumbs.shedlock:shedlock-spring:7.12.0'
+	implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.12.0'
+
 	implementation 'org.mapstruct:mapstruct:1.6.3'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 

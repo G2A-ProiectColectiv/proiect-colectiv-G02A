@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Anunțuri noi</title>
+</head>
+<body>
+    <h2>Anunțuri noi pentru căutarea „<span th:text="${searchName}">Căutarea mea</span>”</h2>
+    <p>Am găsit anunțuri noi care se potrivesc cu filtrele tale.</p>
+
+    <ul>
+        <li th:each="listing : ${listings}">
+            <a th:href="${listing.url}" th:text="${listing.title}">Titlu anunț</a><br />
+            <span th:text="${listing.price}">450 EUR</span>
+            · <span th:text="${listing.city}">București</span>
+            · <span th:text="${listing.rooms} + ' camere'">2 camere</span>
+            · <span th:text="${listing.areaSqm} + ' mp'">55 mp</span>
+        </li>
+    </ul>
+
+    <p th:if="${extraCount > 0}" th:text="'… și încă ' + ${extraCount} + ' anunțuri'">… și încă 2 anunțuri</p>
+
+    <p>
+        Primești această alertă <span th:text="${frequencyLabel}">imediat</span>.
+        <a th:href="${manageUrl}">Gestionează alertele</a>
+        ·
+        <a th:href="${unsubscribeUrl}">Dezabonează-mă de la această căutare</a>
+    </p>
+</body>
+</html>

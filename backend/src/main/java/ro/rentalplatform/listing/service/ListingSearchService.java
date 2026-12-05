@@ -9,6 +9,7 @@ import ro.rentalplatform.listing.dto.ListingMapMarkerDto;
 import ro.rentalplatform.listing.dto.ListingSearchCriteria;
 import ro.rentalplatform.listing.dto.ListingSummaryDto;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -22,6 +23,15 @@ public interface ListingSearchService {
 
     /** Căutare paginată, doar anunțuri ACTIVE ale proprietarilor activi (CAUT-01, CAUT-05). */
     PageResponse<ListingSummaryDto> search(ListingSearchCriteria criteria, Pageable pageable);
+
+    /**
+     * Dacă anunțul apare în rezultatele căutării cu aceste filtre. Folosește exact aceleași {@code Specification}-uri
+     * ca pagina de căutare, deci și aceleași reguli (doar ACTIVE, proprietar activ) — baza alertelor (ALERT-04).
+     */
+    boolean matches(ListingSearchCriteria criteria, Long listingId);
+
+    /** Rezumatele anunțurilor ACTIVE (ale proprietarilor activi) din lista dată; celelalte sunt omise. */
+    List<ListingSummaryDto> findActiveByIds(Collection<Long> ids);
 
     /** Câte anunțuri ACTIVE se potrivesc filtrelor, fără să le încarce (folosit la căutările salvate). */
     long count(ListingSearchCriteria criteria);
