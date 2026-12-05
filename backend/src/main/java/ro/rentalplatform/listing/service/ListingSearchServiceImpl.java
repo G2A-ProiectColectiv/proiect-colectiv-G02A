@@ -20,6 +20,7 @@ import ro.rentalplatform.listing.repository.ListingSpecifications;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -40,6 +41,25 @@ public class ListingSearchServiceImpl implements ListingSearchService {
     public PageResponse<ListingSummaryDto> search(ListingSearchCriteria criteria, Pageable pageable) {
         Specification<Listing> spec = ListingSpecifications.fromCriteria(criteria);
         return PageResponse.from(listingRepository.findAll(spec, pageable).map(listingMapper::toSummaryDto));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean matches(ListingSearchCriteria criteria, Long listingId) {
+        Specification<Listing> spec = ListingSpecifications.fromCriteria(criteria)
+                .and(ListingSpecifications.hasId(listingId));
+        return listingRepository.exists(spec);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ListingSummaryDto> findActiveByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        Specification<Listing> spec = ListingSpecifications.fromCriteria(null)
+                .and(ListingSpecifications.hasIdIn(ids));
+        return listingRepository.findAll(spec).stream().map(listingMapper::toSummaryDto).toList();
     }
 
     @Override

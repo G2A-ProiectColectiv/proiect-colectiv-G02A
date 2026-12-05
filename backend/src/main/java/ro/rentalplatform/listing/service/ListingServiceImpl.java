@@ -18,6 +18,7 @@ import ro.rentalplatform.listing.dto.ListingDto;
 import ro.rentalplatform.listing.dto.ListingReference;
 import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.dto.UpdateListingDto;
+import ro.rentalplatform.listing.event.ListingActivatedEvent;
 import ro.rentalplatform.listing.event.ListingsDeletedEvent;
 import ro.rentalplatform.listing.mapper.ListingMapper;
 import ro.rentalplatform.listing.repository.ListingRepository;
@@ -89,6 +90,7 @@ public class ListingServiceImpl implements ListingService {
                 .build();
 
         Listing saved = listingRepository.save(listing);
+        eventPublisher.publishEvent(new ListingActivatedEvent(saved.getId(), ListingActivatedEvent.Reason.NEW));
         return listingMapper.toDto(saved);
     }
 
@@ -160,6 +162,11 @@ public class ListingServiceImpl implements ListingService {
         }
         listing.setStatus(newStatus);
         Listing saved = listingRepository.save(listing);
+        if (newStatus == ListingStatus.ACTIVE) {
+            // politica de status permite ACTIVE doar din RENTED sau UNAVAILABLE: este o reactivare
+            eventPublisher.publishEvent(
+                    new ListingActivatedEvent(saved.getId(), ListingActivatedEvent.Reason.REACTIVATED));
+        }
         return listingMapper.toDto(saved);
     }
 
