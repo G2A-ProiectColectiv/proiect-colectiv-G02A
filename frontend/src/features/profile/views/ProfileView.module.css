@@ -73,3 +73,44 @@
     padding-inline: 12px;
   }
 }
+
+.verificationSection {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.verificationTitle {
+  margin: 0;
+  color: var(--color-ink);
+  font: var(--text-h3);
+}
+
+.verificationDescription {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.verificationButton {
+  align-self: flex-start;
+}
+
+@media (max-width: 480px) {
+  .verificationSection {
+    padding: var(--space-3);
+  }
+
+  .verificationButton {
+    width: 100%;
+    justify-content: center;
+  }
+}
