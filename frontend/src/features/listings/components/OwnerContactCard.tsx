@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth/context/AuthContext";
 import { Avatar } from "@/shared/components/Avatar";
 import type { ListingOwner } from "../types";
 import styles from "./OwnerContactCard.module.css";
+import { IdentityBadge } from "@/shared/components/IdentityBadge";
 
 export interface OwnerContactCardProps {
   owner: ListingOwner;
@@ -29,6 +30,8 @@ export function OwnerContactCard({ owner, listingId }: OwnerContactCardProps) {
         <p className={styles.name}>
           {owner.firstName} {owner.lastName}
         </p>
+
+        <IdentityBadge verified={owner.identityVerified === true} />
 
         {isReady && user && owner.phone && (
           <a className={styles.phone} href={`tel:${owner.phone}`}>

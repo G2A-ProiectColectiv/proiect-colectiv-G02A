@@ -15,6 +15,7 @@ export interface User {
   avatarUrl: string | null;
   bio: string | null;
   role: Role;
+  identityVerified?: boolean;
 }
 
 export interface RegisterRequest {

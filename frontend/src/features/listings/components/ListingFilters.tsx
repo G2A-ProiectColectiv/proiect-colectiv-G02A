@@ -54,6 +54,7 @@ export function ListingFilters({ filters, onApply, onReset }: ListingFiltersProp
       minArea: numberOrUndefined(data, "minArea"),
       maxArea: numberOrUndefined(data, "maxArea"),
       availableBy: text(data, "availableBy") || undefined,
+      verifiedOnly: data.has("verifiedOnly") ? true : undefined,
       amenities: data.getAll("amenities").map(String) as ListingSearchFilters["amenities"],
     }));
     setOpen(false);
@@ -170,6 +171,20 @@ export function ListingFilters({ filters, onApply, onReset }: ListingFiltersProp
               {AMENITY_LABELS[amenity]}
             </label>
           ))}
+        </fieldset>
+
+        <fieldset className={styles.amenities}>
+          <legend className={styles.legend}>Verificare</legend>
+
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              name="verifiedOnly"
+              value="true"
+              defaultChecked={filters.verifiedOnly === true}
+            />
+            Doar anunțuri verificate
+          </label>
         </fieldset>
 
         <div className={styles.actions}>

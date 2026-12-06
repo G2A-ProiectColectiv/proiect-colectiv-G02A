@@ -4,6 +4,7 @@
  */
 
 import type { BlockReason } from "@/shared/types/moderation";
+import type { VerificationStatus } from "@/features/verification/types";
 
 export type PropertyType = "APARTMENT" | "STUDIO" | "ROOM" | "HOUSE" | "OTHER";
 
@@ -67,11 +68,13 @@ export interface ListingOwner {
   lastName: string;
   avatarUrl: string | null;
   phone: string | null;
+  identityVerified?: boolean;
 }
 
 /** `ListingDetailsDto`: pagina publică a unui anunț. */
 export interface ListingDetails extends Listing {
   owner: ListingOwner;
+  verification?: VerificationBadge | null;
 }
 
 /** `ListingSummaryDto`, din lista „Anunțurile mele". Câmpurile marcate `?` se afișează doar dacă backendul le trimite. */
@@ -94,6 +97,11 @@ export interface ListingSummary {
   areaSqm?: number;
   city?: string;
   availableFrom?: string;
+  /** Anuntul are identitatea si proprietatea verificate. */
+  verified?: boolean;
+
+  /** Starea verificarii afisata proprietarului. */
+  verification?: VerificationBadge | null;
 }
 
 /** Corpul cererilor `POST /api/listings` și `PUT /api/listings/{id}`. Nu conține coordonate: le extrage serverul. */
@@ -136,6 +144,8 @@ export interface ListingSearchParams {
   amenities?: string;
   /** Dată ISO (`2026-12-01`). */
   availableBy?: string;
+  /** Returneaza doar anunturile verificate. */
+  verifiedOnly?: boolean;
   /** `câmp,asc|desc`, ex. `price,asc`. */
   sort?: string;
   page?: number;
@@ -154,3 +164,13 @@ export interface ListingMapMarker {
 }
 
 export const MAX_LISTING_IMAGES = 10;
+
+/** Informatii despre verificarea identitatii si a proprietatii. */
+export interface VerificationBadge {
+  identityVerified: boolean;
+  propertyVerified: boolean;
+  status?: VerificationStatus;
+  message?: string | null;
+  revocationReason?: string | null;
+  nextStep?: string | null;
+}

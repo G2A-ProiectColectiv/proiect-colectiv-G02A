@@ -6,6 +6,7 @@ import { ProfileForm } from "../components/ProfileForm";
 import { DeleteAccountSection } from "../components/DeleteAccountSection";
 import styles from "./ProfileView.module.css";
 import { LinkButton } from "@/shared/components/LinkButton";
+import { IdentityBadge } from "@/shared/components/IdentityBadge";
 
 // Afiseaza pagina de profil si optiunile contului utilizatorului.
 export function ProfileView() {
@@ -43,7 +44,15 @@ export function ProfileView() {
   return (
     <main className={styles.container}>
       <header className={styles.header}>
-        <h1 className={styles.heading}>Contul meu</h1>
+        <div className={styles.headingRow}>
+          <h1 className={styles.heading}>Contul meu</h1>
+
+          {profile.role === "LANDLORD" && (
+            <IdentityBadge
+              verified={profile.identityVerified === true}
+            />
+          )}
+        </div>
 
         <p className={styles.subtitle}>
           Gestionează informațiile personale și setările contului.

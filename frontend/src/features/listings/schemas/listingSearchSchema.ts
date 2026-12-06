@@ -8,6 +8,7 @@ export const LISTING_SORT_OPTIONS = [
   { value: "createdAt,desc", label: "Cele mai noi" },
   { value: "price,asc", label: "Preț crescător" },
   { value: "price,desc", label: "Preț descrescător" },
+  { value: "verified,desc", label: "Cele verificate primele" },
 ] as const;
 
 const nonNegativeNumber = z.coerce.number().min(0);
@@ -34,6 +35,9 @@ export const listingSearchSchema = z.object({
     )
     .optional(),
   availableBy: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  verifiedOnly: z.literal("true")
+    .transform(() => true as const)
+    .optional(),
   view: z.enum(["list", "map"]).optional(),
   sort: z.enum(LISTING_SORT_OPTIONS.map((option) => option.value) as [string, ...string[]]).optional(),
 });
