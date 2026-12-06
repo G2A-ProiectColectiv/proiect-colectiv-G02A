@@ -11,6 +11,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { label: "Utilizatori", href: "/admin/users" },
   { label: "Anunțuri", href: "/admin/listings" },
   { label: "Cereri", href: "/admin/requests" },
+  { label: "Rapoarte", href: "/admin/reports" },
   { label: "Verificări", href: "/admin/verifications" },
 ];
 

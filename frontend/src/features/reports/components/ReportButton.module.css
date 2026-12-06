@@ -1,0 +1,31 @@
+.container {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.reportButton {
+  color: var(--color-error);
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.reportButton:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--color-error) 8%,
+    var(--color-surface)
+  );
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: 100%;
+  }
+
+  .reportButton {
+    width: 100%;
+  }
+}

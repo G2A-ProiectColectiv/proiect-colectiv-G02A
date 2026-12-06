@@ -1,0 +1,25 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  background: var(--color-primary-light);
+}
+
+@media (max-width: 480px) {
+  .link {
+    width: 100%;
+  }
+}

@@ -12,6 +12,7 @@ import { Spinner } from "@/shared/components/Spinner";
 import { RequestDetails } from "../components/RequestDetails";
 import { useRequest } from "../hooks/useRequest";
 import styles from "./RequestDetailsView.module.css";
+import { ReportButton } from "@/features/reports/components/ReportButton";
 
 export interface RequestDetailsViewProps {
   requestId: number;
@@ -82,6 +83,13 @@ export function RequestDetailsView({ requestId }: RequestDetailsViewProps) {
               )}
             </div>
           </section>
+
+          <ReportButton
+            targetType="REQUEST"
+            targetId={request.id}
+            ownerId={tenant.id}
+          />
+
         </aside>
       </div>
     </main>

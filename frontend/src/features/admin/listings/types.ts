@@ -27,6 +27,7 @@ export interface AdminListingSummary {
   currency: Currency;
   status: AdminListingStatus;
   createdAt: string;
+  openReports: number;
 }
 
 /**
@@ -48,6 +49,7 @@ export interface AdminListingsParams {
   city?: string;
   status?: AdminListingStatus;
   sort?: string;
+  hasOpenReports?: boolean;
   page: number;
   size: number;
 }

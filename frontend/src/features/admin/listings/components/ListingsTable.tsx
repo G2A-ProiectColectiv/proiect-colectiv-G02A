@@ -55,6 +55,31 @@ export function ListingsTable({ listings, sort, onSortChange, busy }: ListingsTa
       header: "Status",
       render: (listing) => <ListingStatusBadge status={listing.status} />,
     },
+
+    {
+      key: "openReports",
+      header: "Rapoarte",
+      render: (listing) => {
+        const count = listing.openReports;
+
+        if (count == null) {
+          return <span className={styles.noReports}>—</span>;
+        }
+
+        return count > 0 ? (
+          <Link
+            href={`/admin/reports/LISTING/${listing.id}`}
+            className={styles.reportLink}
+            aria-label={`Vezi cele ${count} rapoarte deschise pentru ${listing.title}`}
+          >
+            {count}
+          </Link>
+        ) : (
+          <span className={styles.noReports}>0</span>
+        );
+      },
+    },
+
     {
       key: "createdAt",
       header: "Adăugat",

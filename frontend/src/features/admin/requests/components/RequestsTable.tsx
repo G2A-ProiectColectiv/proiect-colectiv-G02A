@@ -58,6 +58,31 @@ export function RequestsTable({ requests, sort, onSortChange, busy }: RequestsTa
       header: "Status",
       render: (request) => <RequestStatusBadge status={request.status} />,
     },
+
+    {
+      key: "openReports",
+      header: "Rapoarte",
+      render: (request) => {
+        const count = request.openReports;
+
+        if (count == null) {
+          return <span className={styles.noReports}>—</span>;
+        }
+
+        return count > 0 ? (
+          <Link
+            href={`/admin/reports/REQUEST/${request.id}`}
+            className={styles.reportLink}
+            aria-label={`Vezi cele ${count} rapoarte deschise pentru ${request.title}`}
+          >
+            {count}
+          </Link>
+        ) : (
+          <span className={styles.noReports}>0</span>
+        );
+      },
+    },
+
     {
       key: "createdAt",
       header: "Adăugată",

@@ -21,6 +21,9 @@ export const adminRequestsFiltersSchema = z.object({
   owner: z.string().trim().max(100).optional(),
   city: z.string().trim().max(100).optional(),
   status: z.enum(ADMIN_REQUEST_STATUSES).optional(),
+  hasOpenReports: z.literal("true")
+    .transform(() => true as const)
+    .optional(),
   sort: z
     .enum(ADMIN_REQUEST_SORT_OPTIONS.map((option) => option.value) as [string, ...string[]])
     .optional(),
