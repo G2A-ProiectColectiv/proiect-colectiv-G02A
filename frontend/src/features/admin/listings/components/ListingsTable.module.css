@@ -54,3 +54,33 @@
     width: 100%;
   }
 }
+
+.reportLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+  background: #fee2e2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.reportLink:hover {
+  text-decoration: underline;
+  background: #fecaca;
+}
+
+.reportLink:focus-visible {
+  outline: 2px solid var(--color-error);
+  outline-offset: 2px;
+}
+
+.noReports {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}

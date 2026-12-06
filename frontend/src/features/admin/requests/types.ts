@@ -28,6 +28,7 @@ export interface AdminRequestSummary {
   currency: Currency;
   status: AdminRequestStatus;
   createdAt: string;
+  openReports: number;
 }
 
 /**
@@ -50,6 +51,7 @@ export interface AdminRequestsParams {
   city?: string;
   status?: AdminRequestStatus;
   sort?: string;
+  hasOpenReports?: boolean;
   page: number;
   size: number;
 }
