@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Anunț deblocat</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Anunțul tău a fost reactivat</h2>
+    <p>Bună <span th:text="${firstName}">Proprietar</span>,</p>
+    <p>
+        Anunțul tău <strong th:text="${listingTitle}">Titlu anunț</strong> a fost deblocat de un administrator
+        și este din nou activ în platformă.
+    </p>
+    <p>
+        <a th:href="${myListingsUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Vezi anunțurile mele
+        </a>
+    </p>
+</section>
+</body>
+</html>

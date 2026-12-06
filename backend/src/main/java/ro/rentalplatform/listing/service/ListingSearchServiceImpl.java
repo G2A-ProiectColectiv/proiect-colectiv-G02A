@@ -4,6 +4,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ro.rentalplatform.common.dto.PageResponse;
@@ -17,6 +19,7 @@ import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.mapper.ListingMapper;
 import ro.rentalplatform.listing.repository.ListingRepository;
 import ro.rentalplatform.listing.repository.ListingSpecifications;
+import ro.rentalplatform.security.UserPrincipal;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
 
@@ -72,12 +75,33 @@ public class ListingSearchServiceImpl implements ListingSearchService {
     @Transactional(readOnly = true)
     public ListingDetailsDto getPublicDetails(Long id, boolean viewerAuthenticated) {
         Listing listing = listingRepository.findById(id)
-                .filter(candidate -> candidate.getStatus() == ListingStatus.ACTIVE)
                 .filter(candidate -> candidate.getLandlord() != null
                         && candidate.getLandlord().getStatus() == UserStatus.ACTIVE)
+                .filter(candidate -> canViewDetails(candidate, viewerAuthenticated))
                 .orElseThrow(() -> new NotFoundException(NOT_AVAILABLE));
 
         return toDetailsDto(listing, viewerAuthenticated);
+    }
+
+    private boolean canViewDetails(Listing listing, boolean viewerAuthenticated) {
+        if (listing.getStatus() == ListingStatus.ACTIVE) {
+            return true;
+        }
+        if (listing.getStatus() != ListingStatus.BLOCKED || !viewerAuthenticated) {
+            return false;
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) {
+            return false;
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        if (isAdmin) {
+            return true;
+        }
+        return auth.getPrincipal() instanceof UserPrincipal principal
+                && listing.getLandlord() != null
+                && principal.id().equals(listing.getLandlord().getId());
     }
 
     @Override

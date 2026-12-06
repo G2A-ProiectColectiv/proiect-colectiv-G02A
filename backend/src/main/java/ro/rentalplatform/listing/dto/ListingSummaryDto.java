@@ -1,5 +1,6 @@
 package ro.rentalplatform.listing.dto;
 
+import ro.rentalplatform.common.domain.BlockReason;
 import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.domain.PropertyType;
@@ -21,6 +22,9 @@ public record ListingSummaryDto(
         Short bathrooms,
         BigDecimal areaSqm,
         String city,
-        LocalDate availableFrom
+        LocalDate availableFrom,
+        Boolean blocked,
+        BlockReason blockReason,
+        String blockComment
 ) {
 }

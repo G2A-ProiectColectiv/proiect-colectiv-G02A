@@ -1,5 +1,6 @@
 package ro.rentalplatform.rentalrequest.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,7 @@ import ro.rentalplatform.rentalrequest.dto.RentalRequestDto;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestReference;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestSummaryDto;
 import ro.rentalplatform.rentalrequest.dto.UpdateRentalRequestDto;
+import ro.rentalplatform.rentalrequest.event.RequestsDeletedEvent;
 import ro.rentalplatform.rentalrequest.mapper.RentalRequestMapper;
 import ro.rentalplatform.rentalrequest.repository.RentalRequestRepository;
 import ro.rentalplatform.security.CurrentUserProvider;
@@ -29,6 +31,7 @@ import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -41,6 +44,7 @@ public class RentalRequestServiceImpl implements RentalRequestService {
     private final OwnershipVerifier ownershipVerifier;
     private final RentalRequestMapper requestMapper;
     private final RequestStatusPolicy statusPolicy;
+    private final ApplicationEventPublisher eventPublisher;
 
     public RentalRequestServiceImpl(RentalRequestRepository requestRepository,
                                     UserRepository userRepository,
@@ -48,7 +52,8 @@ public class RentalRequestServiceImpl implements RentalRequestService {
                                     CurrentUserProvider currentUserProvider,
                                     OwnershipVerifier ownershipVerifier,
                                     RentalRequestMapper requestMapper,
-                                    RequestStatusPolicy statusPolicy) {
+                                    RequestStatusPolicy statusPolicy,
+                                    ApplicationEventPublisher eventPublisher) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.locationService = locationService;
@@ -56,6 +61,7 @@ public class RentalRequestServiceImpl implements RentalRequestService {
         this.ownershipVerifier = ownershipVerifier;
         this.requestMapper = requestMapper;
         this.statusPolicy = statusPolicy;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -160,7 +166,10 @@ public class RentalRequestServiceImpl implements RentalRequestService {
 
         Page<RentalRequest> page;
         if (status == null || status == RequestStatus.DELETED) {
-            page = requestRepository.findByTenantId(tenantId, sorted);
+            page = requestRepository.findByTenantIdAndStatusNot(tenantId, RequestStatus.DELETED, sorted);
+        } else if (status == RequestStatus.ACTIVE) {
+            page = requestRepository.findByTenantIdAndStatusIn(
+                    tenantId, List.of(RequestStatus.ACTIVE, RequestStatus.BLOCKED), sorted);
         } else {
             page = requestRepository.findByTenantIdAndStatus(tenantId, status, sorted);
         }
@@ -192,6 +201,7 @@ public class RentalRequestServiceImpl implements RentalRequestService {
         RentalRequest request = findOwned(id);
         request.setStatus(RequestStatus.DELETED);
         requestRepository.save(request);
+        eventPublisher.publishEvent(new RequestsDeletedEvent(List.of(request.getId())));
     }
 
     // ------------------------------------------------------------------ helpers

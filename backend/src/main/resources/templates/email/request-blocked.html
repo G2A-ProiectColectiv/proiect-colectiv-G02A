@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cerere blocată de administrator</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Cererea ta a fost blocată</h2>
+    <p>Bună <span th:text="${firstName}">Chiriaș</span>,</p>
+    <p>
+        Cererea ta <strong th:text="${requestTitle}">Titlu cerere</strong> a fost blocată de un administrator
+        și nu mai este vizibilă pentru proprietari.
+    </p>
+    <p><strong>Motiv:</strong> <span th:text="${reason}">Conținut fals</span></p>
+    <p th:if="${not #strings.isEmpty(comment)}">
+        <strong>Comentariul administratorului:</strong> <span th:text="${comment}">Detalii</span>
+    </p>
+    <p>Poți edita cererea pentru a remedia problema din secțiunea „Cererile mele”.</p>
+    <p>
+        <a th:href="${myRequestsUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Vezi cererile mele
+        </a>
+    </p>
+</section>
+</body>
+</html>

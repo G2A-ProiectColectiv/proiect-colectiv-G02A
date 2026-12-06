@@ -75,6 +75,6 @@ final class RentalRequestTestData {
     static RentalRequestDto dto(Long id, RequestStatus status) {
         return new RentalRequestDto(id, "Caut garsonieră", "Aproape de facultate", PropertyType.STUDIO,
                 new BigDecimal("250"), new BigDecimal("400"), Currency.EUR, "București", null, (short) 1,
-                nextMonth(), status, null, null, null, null, null, null);
+                nextMonth(), status, null, null, null, null, null, null, null, null);
     }
 }

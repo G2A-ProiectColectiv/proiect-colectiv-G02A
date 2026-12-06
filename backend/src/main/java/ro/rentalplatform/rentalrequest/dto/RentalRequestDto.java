@@ -1,5 +1,6 @@
 package ro.rentalplatform.rentalrequest.dto;
 
+import ro.rentalplatform.common.domain.BlockReason;
 import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.rentalrequest.domain.RequestStatus;
@@ -29,6 +30,8 @@ public record RentalRequestDto(
         Double centerLongitude,
         BigDecimal radiusKm,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        BlockReason blockReason,
+        String blockComment
 ) {
 }

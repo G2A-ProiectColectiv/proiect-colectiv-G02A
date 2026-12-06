@@ -23,6 +23,7 @@ public interface ListingMapper {
     ListingDto toDto(Listing listing);
 
     @Mapping(target = "primaryImage", expression = "java(resolvePrimaryImage(listing.getImages()))")
+    @Mapping(target = "blocked", expression = "java(listing.getStatus() == ro.rentalplatform.listing.domain.ListingStatus.BLOCKED)")
     ListingSummaryDto toSummaryDto(Listing listing);
 
     @Mapping(target = "primaryImage", expression = "java(resolvePrimaryImage(listing.getImages()))")

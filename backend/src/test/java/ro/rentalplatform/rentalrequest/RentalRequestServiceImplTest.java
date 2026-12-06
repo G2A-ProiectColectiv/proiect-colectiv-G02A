@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -68,6 +69,8 @@ class RentalRequestServiceImplTest {
     private CurrentUserProvider currentUserProvider;
     @Mock
     private RentalRequestMapper requestMapper;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     private RentalRequestServiceImpl service;
     private User owner;
@@ -75,7 +78,7 @@ class RentalRequestServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new RentalRequestServiceImpl(requestRepository, userRepository, locationService, currentUserProvider,
-                new OwnershipVerifier(), requestMapper, new RequestStatusPolicy());
+                new OwnershipVerifier(), requestMapper, new RequestStatusPolicy(), eventPublisher);
         owner = tenant(OWNER_ID);
     }
 
