@@ -28,9 +28,13 @@ export function ListingsFilters({ filters, onChange, onReset }: ListingsFiltersP
   // Schimbarea cheii remonteaza campurile de cautare, deci "Reseteaza" le goleste.
   const [resetCount, setResetCount] = useState(0);
   const hasFilters = Boolean(
-    filters.title || filters.owner || filters.city || filters.status || filters.sort,
+    filters.title ||
+    filters.owner ||
+    filters.city ||
+    filters.status ||
+    filters.sort ||
+    filters.hasOpenReports,
   );
-
   function reset() {
     setResetCount((count) => count + 1);
     onReset();
@@ -81,6 +85,24 @@ export function ListingsFilters({ filters, onChange, onReset }: ListingsFiltersP
           ))}
         </Select>
       </FormField>
+
+      <label className={styles.reportFilter}>
+        <input
+          type="checkbox"
+          checked={filters.hasOpenReports === true}
+          onChange={(event) =>
+            onChange({
+              hasOpenReports: event.target.checked
+                ? true
+                : undefined,
+            })
+          }
+        />
+
+        <span>
+    Doar anunțuri cu rapoarte deschise
+  </span>
+      </label>
 
       {/* Pe ecran larg se sorteaza din antetul tabelului; pe telefon antetul dispare, deci apare lista. */}
       <div className={styles.sort}>

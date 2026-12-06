@@ -46,6 +46,9 @@ export const adminListingsFiltersSchema = z.object({
   owner: z.string().trim().max(100).optional(),
   city: z.string().trim().max(100).optional(),
   status: z.enum(ADMIN_LISTING_STATUSES).optional(),
+  hasOpenReports: z.literal("true")
+    .transform(() => true as const)
+    .optional(),
   sort: z
     .enum(ADMIN_LISTING_SORT_OPTIONS.map((option) => option.value) as [string, ...string[]])
     .optional(),

@@ -52,3 +52,34 @@
     padding: var(--space-3);
   }
 }
+
+.reportFilter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+  min-height: 44px;
+  min-width: 0;
+  color: var(--color-ink);
+  font: var(--text-small);
+  cursor: pointer;
+}
+
+.reportFilter input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.reportFilter input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.reportFilter span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

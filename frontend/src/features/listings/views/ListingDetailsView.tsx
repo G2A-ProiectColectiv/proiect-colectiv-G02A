@@ -12,6 +12,7 @@ import { ListingGallery } from "../components/ListingGallery";
 import { OwnerContactCard } from "../components/OwnerContactCard";
 import { useListing } from "../hooks/useListing";
 import styles from "./ListingDetailsView.module.css";
+import { ReportButton } from "@/features/reports/components/ReportButton";
 
 const MAP_ZOOM = 15;
 
@@ -61,6 +62,12 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
 
         <aside className={styles.side}>
           <OwnerContactCard owner={listing.owner} listingId={listing.id} />
+
+          <ReportButton
+            targetType="LISTING"
+            targetId={listing.id}
+            ownerId={listing.owner.id}
+          />
 
           <section className={styles.location} aria-label="Locația">
             <h2 className={styles.heading}>Locația</h2>

@@ -30,6 +30,7 @@ export function AdminListingsView() {
     owner: filters.owner,
     city: filters.city,
     status: filters.status,
+    hasOpenReports: filters.hasOpenReports,
     sort,
     // In URL pagina incepe de la 1, in API de la 0.
     page: page - 1,
@@ -46,7 +47,13 @@ export function AdminListingsView() {
   }
 
   const data = listings.data;
-  const hasFilters = Boolean(filters.title || filters.owner || filters.city || filters.status);
+  const hasFilters = Boolean(
+    filters.title ||
+    filters.owner ||
+    filters.city ||
+    filters.status ||
+    filters.hasOpenReports
+  );
 
   return (
     <main className={styles.page}>
@@ -80,7 +87,7 @@ export function AdminListingsView() {
               page > 1
                 ? "Pe această pagină nu mai sunt anunțuri."
                 : hasFilters
-                  ? "Încearcă alt titlu, alt proprietar, alt oraș sau alt status."
+                  ? "Încearcă să modifici sau să resetezi filtrele."
                   : undefined
             }
             icon={<Icon name="home" size={26} />}
