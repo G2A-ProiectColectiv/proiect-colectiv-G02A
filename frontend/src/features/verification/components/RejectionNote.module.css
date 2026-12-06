@@ -1,0 +1,61 @@
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid color-mix(
+    in srgb,
+    var(--color-error) 25%,
+    var(--color-line)
+  );
+  border-radius: var(--radius-control);
+  background: color-mix(
+    in srgb,
+    var(--color-error) 6%,
+    var(--color-surface)
+  );
+}
+
+.title {
+  margin: 0;
+  color: var(--color-error);
+  font: var(--text-small);
+  font-weight: 700;
+}
+
+.reason {
+  margin: 0;
+  color: var(--color-ink);
+  font: var(--text-small);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.commentSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--text-small);
+}
+
+.comment {
+  margin: 0;
+  color: var(--color-ink);
+  font: var(--text-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .note {
+    padding: var(--space-3);
+  }
+}

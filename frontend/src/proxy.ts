@@ -21,6 +21,7 @@ interface ProtectedRoute {
 
 /** Singurul loc cu rutele protejate; se completează în etapele următoare. */
 const protectedRoutes: ProtectedRoute[] = [
+  { prefix: "/profile/verification", roles: ["LANDLORD"] },
   { prefix: "/profile", roles: ["TENANT", "LANDLORD", "ADMIN"] },
   { prefix: "/my-listings", roles: ["LANDLORD"] },
   { prefix: "/my-requests", roles: ["TENANT"] },

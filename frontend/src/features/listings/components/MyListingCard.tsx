@@ -14,6 +14,7 @@ import {
 import { ListingStatusActions } from "./ListingStatusActions";
 import { ListingStatusBadge } from "./ListingStatusBadge";
 import styles from "./MyListingCard.module.css";
+import { LinkButton } from "@/shared/components/LinkButton";
 
 /** `imageUrl` poate întoarce `null` pentru o cale goală, iar `next/image` are nevoie de un text. */
 function photoSrc(path: string): string {
@@ -85,6 +86,17 @@ export function MyListingCard({ listing }: MyListingCardProps) {
             {listing.blockReason && <span>Motiv: {BLOCK_REASON_LABELS[listing.blockReason]}</span>}
             {listing.blockComment && <span>{listing.blockComment}</span>}
             <span>Îl poți edita, dar nu îi poți schimba statusul cât timp este blocat.</span>
+          </div>
+        )}
+
+        {listing.status === "ACTIVE" && !isBlocked && (
+          <div className={styles.verificationActions}>
+            <LinkButton
+              href={`/profile/verification?listingId=${listing.id}`}
+              className={styles.verificationLink}
+            >
+              Verifică anunțul
+            </LinkButton>
           </div>
         )}
 

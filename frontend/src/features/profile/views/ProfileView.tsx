@@ -5,6 +5,7 @@ import { AvatarUpload } from "../components/AvatarUpload";
 import { ProfileForm } from "../components/ProfileForm";
 import { DeleteAccountSection } from "../components/DeleteAccountSection";
 import styles from "./ProfileView.module.css";
+import { LinkButton } from "@/shared/components/LinkButton";
 
 // Afiseaza pagina de profil si optiunile contului utilizatorului.
 export function ProfileView() {
@@ -53,6 +54,27 @@ export function ProfileView() {
         <AvatarUpload profile={profile} />
 
         <ProfileForm profile={profile} />
+
+        {profile.role === "LANDLORD" && (
+          <section className={styles.verificationSection}>
+            <h2 className={styles.verificationTitle}>
+              Verificarea contului
+            </h2>
+
+            <p className={styles.verificationDescription}>
+              Verifică-ți identitatea și proprietățile
+              publicate pentru a crește încrederea
+              potențialilor chiriași.
+            </p>
+
+            <LinkButton
+              href="/profile/verification"
+              className={styles.verificationButton}
+            >
+              Verificările mele
+            </LinkButton>
+          </section>
+        )}
 
         <DeleteAccountSection />
       </div>

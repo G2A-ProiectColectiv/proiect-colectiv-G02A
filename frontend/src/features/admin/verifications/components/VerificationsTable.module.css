@@ -1,0 +1,143 @@
+.identifier {
+  color: var(--color-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applicant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.applicantName {
+  color: var(--color-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.applicantEmail {
+  color: var(--color-ink-2);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.type {
+  color: var(--color-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.listingLink {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.listingLink:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font: var(--text-small);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.notSubmitted {
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+.pending {
+  color: var(--color-ink);
+  background: var(--color-accent-light);
+}
+
+.approved {
+  color: var(--color-success);
+  background: color-mix(
+    in srgb,
+    var(--color-success) 12%,
+    var(--color-surface)
+  );
+}
+
+.rejected {
+  color: var(--color-error);
+  background: color-mix(
+    in srgb,
+    var(--color-error) 10%,
+    var(--color-surface)
+  );
+}
+
+.revoked {
+  color: var(--color-error);
+  background: var(--color-background);
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-touch);
+  max-width: 100%;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.open:hover {
+  background: var(--color-primary-light);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.empty p {
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .open {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .empty {
+    padding: var(--space-3);
+  }
+
+  .badge {
+    padding: var(--space-1) var(--space-2);
+  }
+}
