@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import "./leafletSetup";
+import { MapAttribution } from "./MapAttribution";
 import styles from "./BaseMap.module.css";
 
 export interface MapMarker {
@@ -23,6 +24,8 @@ export interface BaseMapProps {
   className?: string;
   /** Straturi suplimentare desenate în hartă (ex. `RadiusCircle`). */
   children?: ReactNode;
+  /** Atribuirile altor furnizori, afișate după „© OpenStreetMap contributors” (GEOD-07). */
+  attributions?: string[];
 }
 
 /**
@@ -75,6 +78,7 @@ function MapView({
   ariaLabel = "Hartă",
   className,
   children,
+  attributions,
 }: BaseMapProps) {
   return (
     <MapContainer
@@ -83,18 +87,18 @@ function MapView({
       scrollWheelZoom={scrollWheelZoom}
       className={[styles.map, className ?? ""].filter(Boolean).join(" ")}
       aria-label={ariaLabel}
+      // Atribuirea se desenează de `MapAttribution`, la fel pe toate hărțile.
+      attributionControl={false}
     >
       <Recenter center={center} zoom={zoom} />
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {markers.map((marker) => (
         <Marker key={marker.id} position={marker.position}>
           {marker.label && <Popup>{marker.label}</Popup>}
         </Marker>
       ))}
       {children}
+      <MapAttribution providers={attributions} />
     </MapContainer>
   );
 }

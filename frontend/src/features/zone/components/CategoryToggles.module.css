@@ -1,0 +1,93 @@
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font: 600 13px / 1.2 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.toggle:hover {
+  border-color: var(--color-primary);
+}
+
+.on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #b9c5c5;
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.on .box {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--category-color);
+}
+
+/* „Toate” este util mai ales pe telefon; pe ecran lat bifele sunt suficiente. */
+.all {
+  display: none;
+  padding: 0 var(--space-4);
+}
+
+/* Pe telefon: pastile pe un singur rând, derulabile orizontal în interiorul lor. */
+@media (max-width: 640px) {
+  .toggles {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: 0 var(--space-4);
+  }
+
+  .all {
+    display: inline-flex;
+  }
+
+  .toggle {
+    min-height: var(--size-touch);
+    padding: 0 var(--space-4);
+  }
+
+  .box,
+  .dot {
+    display: none;
+  }
+
+  .on {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+}
