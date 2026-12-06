@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ro.rentalplatform.common.exception.ForbiddenOperationException;
 import ro.rentalplatform.common.exception.NotFoundException;
 import ro.rentalplatform.security.CurrentUserProvider;
+import ro.rentalplatform.user.domain.Role;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.event.UserDeletedEvent;
@@ -47,6 +48,24 @@ public class AccountServiceImpl implements AccountService {
             throw new ForbiddenOperationException("Parola este incorectă.");
         }
 
+        anonymizeAndDelete(user);
+    }
+
+    @Override
+    @Transactional
+    public void deleteByAdmin(Long userId, Long adminId) {
+        User user = userRepository.findById(userId)
+                .filter(candidate -> candidate.getStatus() != UserStatus.DELETED)
+                .orElseThrow(() -> new NotFoundException("Utilizatorul nu a fost găsit."));
+
+        if (user.getRole() == Role.ADMIN || user.getId().equals(adminId)) {
+            throw new ForbiddenOperationException("Nu poți șterge un cont de administrator.");
+        }
+
+        anonymizeAndDelete(user);
+    }
+
+    private void anonymizeAndDelete(User user) {
         String avatarPath = user.getAvatarUrl();
         userDataCleaners.forEach(cleaner -> cleaner.cleanUp(user.getId()));
 
@@ -63,3 +82,4 @@ public class AccountServiceImpl implements AccountService {
         applicationEventPublisher.publishEvent(new UserDeletedEvent(user.getId(), avatarPath));
     }
 }
+

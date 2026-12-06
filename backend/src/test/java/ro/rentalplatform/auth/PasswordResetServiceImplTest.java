@@ -12,7 +12,8 @@ import ro.rentalplatform.auth.domain.PasswordResetToken;
 import ro.rentalplatform.auth.repository.PasswordResetTokenRepository;
 import ro.rentalplatform.auth.service.PasswordResetServiceImpl;
 import ro.rentalplatform.common.exception.BadRequestException;
-import ro.rentalplatform.notification.EmailService;
+import ro.rentalplatform.notification.service.EmailMessage;
+import ro.rentalplatform.notification.service.NotificationService;
 import ro.rentalplatform.user.domain.Role;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
@@ -25,7 +26,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,9 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,12 +52,12 @@ class PasswordResetServiceImplTest {
     @Mock
     private PasswordEncoder passwordEncoder;
     @Mock
-    private EmailService emailService;
+    private NotificationService notificationService;
 
     @Captor
     private ArgumentCaptor<PasswordResetToken> tokenCaptor;
     @Captor
-    private ArgumentCaptor<Map<String, Object>> emailVariablesCaptor;
+    private ArgumentCaptor<EmailMessage> emailMessageCaptor;
 
     private PasswordResetServiceImpl service;
     private User user;
@@ -68,7 +66,7 @@ class PasswordResetServiceImplTest {
     void setUp() {
         // built by hand because of the @Value frontend URL constructor parameter
         service = new PasswordResetServiceImpl(userRepository, tokenRepository, passwordEncoder,
-                emailService, FRONTEND_URL);
+                notificationService, FRONTEND_URL);
         user = User.builder()
                 .email("ana@test.ro")
                 .passwordHash("old-hash")
@@ -104,7 +102,7 @@ class PasswordResetServiceImplTest {
         service.requestPasswordReset("nobody@test.ro");
 
         verify(tokenRepository, never()).save(any());
-        verify(emailService, never()).send(anyString(), anyString(), anyString(), anyMap());
+        verify(notificationService, never()).send(any());
     }
 
     @Test
@@ -124,9 +122,11 @@ class PasswordResetServiceImplTest {
         verify(tokenRepository).save(tokenCaptor.capture());
         PasswordResetToken saved = tokenCaptor.getValue();
 
-        verify(emailService).send(eq("ana@test.ro"), anyString(), eq("email/password-reset"),
-                emailVariablesCaptor.capture());
-        String link = (String) emailVariablesCaptor.getValue().get("resetLink");
+        verify(notificationService).send(emailMessageCaptor.capture());
+        EmailMessage sentMessage = emailMessageCaptor.getValue();
+        assertEquals("ana@test.ro", sentMessage.to());
+        assertEquals("email/password-reset", sentMessage.template());
+        String link = (String) sentMessage.model().get("resetLink");
         assertTrue(link.startsWith(FRONTEND_URL + "/reset-password?token="));
         String rawToken = link.substring(link.indexOf("token=") + "token=".length());
 

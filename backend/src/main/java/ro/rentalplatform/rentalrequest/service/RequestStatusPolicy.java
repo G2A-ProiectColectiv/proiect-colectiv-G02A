@@ -18,13 +18,14 @@ public class RequestStatusPolicy implements StatusTransitionPolicy<RequestStatus
         if (from == null || to == null || from == to) {
             return false;
         }
-        if (from == RequestStatus.DELETED || to == RequestStatus.DELETED) {
+        if (from == RequestStatus.DELETED || to == RequestStatus.DELETED
+                || from == RequestStatus.BLOCKED || to == RequestStatus.BLOCKED) {
             return false;
         }
         return switch (from) {
             case ACTIVE -> to == RequestStatus.FOUND || to == RequestStatus.CLOSED;
             case FOUND, CLOSED -> to == RequestStatus.ACTIVE;
-            case DELETED -> false;
+            case BLOCKED, DELETED -> false;
         };
     }
 }

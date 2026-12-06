@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cerere deblocată</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Cererea ta a fost reactivată</h2>
+    <p>Bună <span th:text="${firstName}">Chiriaș</span>,</p>
+    <p>
+        Cererea ta <strong th:text="${requestTitle}">Titlu cerere</strong> a fost deblocată de un administrator
+        și este din nou activă în platformă.
+    </p>
+    <p>
+        <a th:href="${myRequestsUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Vezi cererile mele
+        </a>
+    </p>
+</section>
+</body>
+</html>

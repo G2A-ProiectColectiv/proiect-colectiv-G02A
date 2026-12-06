@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8" />
+    <title th:replace="${title}">Notificare</title>
+</head>
+<body style="margin:0;padding:24px;background-color:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;">
+        <tr>
+            <td style="padding:20px 24px;background-color:#0f766e;color:#ffffff;">
+                <strong style="font-size:18px;">Platforma de închirieri</strong>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:24px;line-height:1.5;font-size:15px;">
+                <th:block th:replace="${content}" />
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:16px 24px;background-color:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">
+                Acest mesaj a fost trimis automat de Platforma de închirieri. Te rugăm să nu răspunzi la acest email.
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

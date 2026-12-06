@@ -145,6 +145,9 @@ public class ListingServiceImpl implements ListingService {
         Page<Listing> page;
         if (status == null || status == ListingStatus.DELETED) {
             page = listingRepository.findByLandlordIdAndStatusNot(landlordId, ListingStatus.DELETED, sortedPageable);
+        } else if (status == ListingStatus.ACTIVE) {
+            page = listingRepository.findByLandlordIdAndStatusIn(
+                    landlordId, List.of(ListingStatus.ACTIVE, ListingStatus.BLOCKED), sortedPageable);
         } else {
             page = listingRepository.findByLandlordIdAndStatus(landlordId, status, sortedPageable);
         }

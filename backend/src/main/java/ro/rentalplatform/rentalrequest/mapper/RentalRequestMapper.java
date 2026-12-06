@@ -26,6 +26,7 @@ public interface RentalRequestMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "tenant", source = "tenant")
     @Mapping(target = "createdAt", source = "createdAt")
+    @Mapping(target = "blocked", expression = "java(request.getStatus() == ro.rentalplatform.rentalrequest.domain.RequestStatus.BLOCKED)")
     RentalRequestSummaryDto toSummaryDto(RentalRequest request);
 
     /**

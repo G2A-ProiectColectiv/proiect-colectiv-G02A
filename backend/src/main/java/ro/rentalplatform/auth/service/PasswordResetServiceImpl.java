@@ -7,7 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ro.rentalplatform.auth.domain.PasswordResetToken;
 import ro.rentalplatform.auth.repository.PasswordResetTokenRepository;
 import ro.rentalplatform.common.exception.BadRequestException;
-import ro.rentalplatform.notification.EmailService;
+import ro.rentalplatform.notification.service.EmailMessage;
+import ro.rentalplatform.notification.service.NotificationService;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.repository.UserRepository;
 
@@ -28,18 +29,18 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService;
+    private final NotificationService notificationService;
     private final String frontendUrl;
 
     public PasswordResetServiceImpl(UserRepository userRepository,
                                    PasswordResetTokenRepository passwordResetTokenRepository,
                                    PasswordEncoder passwordEncoder,
-                                   EmailService emailService,
+                                   NotificationService notificationService,
                                    @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
         this.userRepository = userRepository;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.passwordEncoder = passwordEncoder;
-        this.emailService = emailService;
+        this.notificationService = notificationService;
         this.frontendUrl = frontendUrl;
     }
 
@@ -66,8 +67,11 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             passwordResetTokenRepository.save(resetToken);
 
             String resetLink = frontendUrl + "/reset-password?token=" + rawToken;
-            emailService.send(user.getEmail(), "Resetare parolă", "email/password-reset",
-                    java.util.Map.of("resetLink", resetLink));
+            notificationService.send(new EmailMessage(
+                    user.getEmail(),
+                    "Resetare parolă",
+                    "email/password-reset",
+                    java.util.Map.of("resetLink", resetLink)));
         });
     }
 

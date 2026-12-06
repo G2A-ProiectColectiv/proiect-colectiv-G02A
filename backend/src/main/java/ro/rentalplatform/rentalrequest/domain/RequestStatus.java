@@ -4,5 +4,6 @@ public enum RequestStatus {
     ACTIVE,
     FOUND,
     CLOSED,
+    BLOCKED,
     DELETED
 }

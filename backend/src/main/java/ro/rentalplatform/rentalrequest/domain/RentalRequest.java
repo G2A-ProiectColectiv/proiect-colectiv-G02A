@@ -14,11 +14,13 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ro.rentalplatform.common.domain.BaseEntity;
+import ro.rentalplatform.common.domain.BlockReason;
 import ro.rentalplatform.common.domain.OwnedResource;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.user.domain.User;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -69,6 +71,19 @@ public class RentalRequest extends BaseEntity implements OwnedResource {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private RequestStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "block_reason", length = 40)
+    private BlockReason blockReason;
+
+    @Column(name = "block_comment", length = 500)
+    private String blockComment;
+
+    @Column(name = "blocked_at")
+    private Instant blockedAt;
+
+    @Column(name = "blocked_by")
+    private Long blockedBy;
 
     // --- Zona opțională ---
 

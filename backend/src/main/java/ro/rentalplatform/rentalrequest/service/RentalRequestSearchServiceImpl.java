@@ -2,6 +2,8 @@ package ro.rentalplatform.rentalrequest.service;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ro.rentalplatform.common.dto.PageResponse;
@@ -14,6 +16,7 @@ import ro.rentalplatform.rentalrequest.dto.RentalRequestSummaryDto;
 import ro.rentalplatform.rentalrequest.mapper.RentalRequestMapper;
 import ro.rentalplatform.rentalrequest.repository.RentalRequestRepository;
 import ro.rentalplatform.rentalrequest.repository.RentalRequestSpecifications;
+import ro.rentalplatform.security.UserPrincipal;
 import ro.rentalplatform.user.domain.UserStatus;
 
 @Service
@@ -39,13 +42,34 @@ public class RentalRequestSearchServiceImpl implements RentalRequestSearchServic
     @Transactional(readOnly = true)
     public RentalRequestDetailsDto getDetails(Long id, boolean viewerAuthenticated) {
         RentalRequest request = requestRepository.findById(id)
-                .filter(candidate -> candidate.getStatus() == RequestStatus.ACTIVE)
                 .filter(candidate -> candidate.getTenant() != null
                         && candidate.getTenant().getStatus() == UserStatus.ACTIVE)
+                .filter(candidate -> canViewDetails(candidate, viewerAuthenticated))
                 .orElseThrow(() -> new NotFoundException("Cererea nu mai este disponibilă."));
 
         RentalRequestDetailsDto details = requestMapper.toDetailsDto(request);
         return viewerAuthenticated ? details : withoutTenantPhone(details);
+    }
+
+    private boolean canViewDetails(RentalRequest request, boolean viewerAuthenticated) {
+        if (request.getStatus() == RequestStatus.ACTIVE) {
+            return true;
+        }
+        if (request.getStatus() != RequestStatus.BLOCKED || !viewerAuthenticated) {
+            return false;
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) {
+            return false;
+        }
+        boolean isAdmin = auth.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+        if (isAdmin) {
+            return true;
+        }
+        return auth.getPrincipal() instanceof UserPrincipal principal
+                && request.getTenant() != null
+                && principal.id().equals(request.getTenant().getId());
     }
 
     /** Vizitatorii neautentificați nu văd telefonul chiriașului. */

@@ -12,13 +12,14 @@ public class ListingStatusPolicy implements StatusTransitionPolicy<ListingStatus
         if (from == null || to == null || from == to) {
             return false;
         }
-        if (from == ListingStatus.DELETED || to == ListingStatus.DELETED) {
+        if (from == ListingStatus.DELETED || to == ListingStatus.DELETED
+                || from == ListingStatus.BLOCKED || to == ListingStatus.BLOCKED) {
             return false;
         }
         return switch (from) {
             case ACTIVE -> to == ListingStatus.RENTED || to == ListingStatus.UNAVAILABLE;
             case RENTED, UNAVAILABLE -> to == ListingStatus.ACTIVE;
-            case DELETED -> false;
+            case BLOCKED, DELETED -> false;
         };
     }
 }

@@ -90,6 +90,6 @@ final class ListingTestData {
         return new ListingDto(id, "Apartament 2 camere", "Luminos", PropertyType.APARTMENT,
                 new BigDecimal("450"), Currency.EUR, (short) 2, (short) 1, new BigDecimal("55"),
                 "Str. Exemplu 1", "București", List.of(Amenity.BALCONY), AVAILABLE_FROM, MAPS_URL,
-                44.4268, 26.1025, status, List.of(), null, null);
+                44.4268, 26.1025, status, List.of(), null, null, null, null);
     }
 }

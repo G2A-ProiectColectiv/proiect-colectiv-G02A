@@ -56,6 +56,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/alerts/unsubscribe", "/api/alerts/unsubscribe/**").permitAll()
                         // Căutările salvate: doar chiriași (CAUT-10).
                         .requestMatchers("/api/saved-searches/**").hasRole("TENANT")
+                        // Panoul de administrare (ADM-02, PADM-04).
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 

@@ -1,5 +1,6 @@
 package ro.rentalplatform.rentalrequest.dto;
 
+import ro.rentalplatform.common.domain.BlockReason;
 import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.rentalrequest.domain.RequestStatus;
@@ -26,7 +27,10 @@ public record RentalRequestSummaryDto(
         RequestStatus status,
         PropertyType desiredType,
         Tenant tenant,
-        Instant createdAt
+        Instant createdAt,
+        Boolean blocked,
+        BlockReason blockReason,
+        String blockComment
 ) {
 
     /** Datele publice ale chiriașului, afișate pe cardul cererii. */

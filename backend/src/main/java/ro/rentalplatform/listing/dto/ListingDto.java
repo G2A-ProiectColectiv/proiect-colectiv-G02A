@@ -1,5 +1,6 @@
 package ro.rentalplatform.listing.dto;
 
+import ro.rentalplatform.common.domain.BlockReason;
 import ro.rentalplatform.listing.domain.Amenity;
 import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.ListingStatus;
@@ -30,6 +31,8 @@ public record ListingDto(
         ListingStatus status,
         List<ListingImageDto> images,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        BlockReason blockReason,
+        String blockComment
 ) {
 }
