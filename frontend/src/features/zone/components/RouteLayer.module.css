@@ -1,0 +1,15 @@
+/* Leaflet desenează linia ca element SVG; proprietățile înlocuiesc albastrul implicit. */
+.route {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-opacity: 0.95;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 480px) {
+  .route {
+    stroke-width: 4px;
+  }
+}

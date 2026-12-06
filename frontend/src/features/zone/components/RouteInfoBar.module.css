@@ -1,0 +1,165 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.destination {
+  overflow-wrap: anywhere;
+  color: var(--color-ink-2);
+  font: 600 12px / 1.3 var(--font-sans);
+}
+
+.duration {
+  font: 800 22px / 1.2 var(--font-sans);
+}
+
+.distance {
+  color: var(--color-ink-2);
+  font: 500 14px / 1.3 var(--font-sans);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  margin-left: auto;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 700 14px / 1.2 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-primary-light);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.loadingText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  font: 700 14px / 1.35 var(--font-sans);
+}
+
+.skeleton {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.skeleton span {
+  flex: 1;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e6ecec 0%, #f4f6f3 50%, #e6ecec 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span {
+    animation: none;
+  }
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.errorText {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #f0c4c1;
+  border-radius: var(--radius-control);
+  background: #fdf3f2;
+  color: #6e1611;
+  font: 400 13px / 1.5 var(--font-sans);
+}
+
+.errorText > :first-child {
+  margin-top: 2px;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.errorActions .link {
+  margin-left: 0;
+}
+
+/* Pe telefon: numele și timpul pe un rând, iar butonul pe toată lățimea, ca în design. */
+@media (max-width: 480px) {
+  .bar {
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3);
+    background: var(--color-primary-light);
+  }
+
+  .summary {
+    flex: 1;
+  }
+
+  .destination {
+    color: var(--color-primary-dark);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .duration {
+    font-size: 18px;
+  }
+
+  .link {
+    width: 100%;
+    margin-left: 0;
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+  }
+
+  .errorActions > * {
+    flex: 1 1 100%;
+  }
+}

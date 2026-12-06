@@ -13,6 +13,8 @@ import { OwnerContactCard } from "../components/OwnerContactCard";
 import { useListing } from "../hooks/useListing";
 import styles from "./ListingDetailsView.module.css";
 import { ReportButton } from "@/features/reports/components/ReportButton";
+import { NearbySection } from "@/features/zone/components/NearbySection";
+import { formatPrice } from "../utils/formatters";
 
 const MAP_ZOOM = 15;
 
@@ -87,6 +89,12 @@ export function ListingDetailsView({ listingId }: ListingDetailsViewProps) {
           </section>
         </aside>
       </div>
+
+      <NearbySection
+        listingId={listing.id}
+        position={[latitude, longitude]}
+        priceLabel={formatPrice(listing.price, listing.currency)}
+      />
     </main>
   );
 }

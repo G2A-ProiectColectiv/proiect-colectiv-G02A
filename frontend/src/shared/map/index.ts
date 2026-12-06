@@ -10,7 +10,10 @@ export { OpenInGoogleMapsButton } from "./OpenInGoogleMapsButton";
 export type { OpenInGoogleMapsButtonProps } from "./OpenInGoogleMapsButton";
 export { DirectionsButton } from "./DirectionsButton";
 export type { DirectionsButtonProps } from "./DirectionsButton";
-export { searchUrl, directionsUrl } from "./googleMapsUrls";
+export { searchUrl, directionsUrl, routeDirectionsUrl } from "./googleMapsUrls";
+export type { GoogleTravelMode } from "./googleMapsUrls";
+export { MapAttribution } from "./MapAttribution";
+export type { MapAttributionProps } from "./MapAttribution";
 
 /*
  * Singurul punct de intrare pentru hărți. Leaflet are nevoie de `window`, deci componentele

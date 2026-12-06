@@ -1,0 +1,97 @@
+.explorer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  font: var(--text-h3);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-ink-2);
+  font: var(--text-small);
+  font-weight: 400;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.mapCard {
+  overflow: hidden;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.map {
+  height: 380px;
+}
+
+.mapPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary-light);
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-top: 1.5px solid var(--color-line);
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.modeHint {
+  margin: 0;
+  color: var(--color-ink-2);
+  font: 400 13px / 1.4 var(--font-sans);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .map {
+    height: 320px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map {
+    height: 260px;
+  }
+
+  .controls {
+    padding: var(--space-3);
+  }
+
+  .modeRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
