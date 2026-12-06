@@ -15,6 +15,24 @@ import { ListingStatusActions } from "./ListingStatusActions";
 import { ListingStatusBadge } from "./ListingStatusBadge";
 import styles from "./MyListingCard.module.css";
 import { LinkButton } from "@/shared/components/LinkButton";
+import { VerifiedBadge } from "@/shared/components/VerifiedBadge";
+import type { VerificationStatus } from "@/features/verification/types";
+
+const VERIFICATION_STATUS_LABELS: Record<VerificationStatus, string> = {
+  NOT_SUBMITTED: "Verificare nedepusă",
+  PENDING: "Verificare în așteptare",
+  APPROVED: "Verificare aprobată",
+  REJECTED: "Verificare respinsă",
+  REVOKED: "Verificare retrasă",
+};
+
+const VERIFICATION_NEXT_STEPS: Record<VerificationStatus, string> = {
+  NOT_SUBMITTED: "Încarcă extrasul de carte funciară.",
+  PENDING: "Așteaptă decizia administratorului.",
+  APPROVED: "Nu sunt necesare alte acțiuni.",
+  REJECTED: "Consultă motivul respingerii și retrimite documentele.",
+  REVOKED: "Consultă motivul retragerii și solicită o nouă verificare.",
+};
 
 /** `imageUrl` poate întoarce `null` pentru o cale goală, iar `next/image` are nevoie de un text. */
 function photoSrc(path: string): string {
@@ -35,6 +53,29 @@ export function MyListingCard({ listing }: MyListingCardProps) {
 
   const published = formatDate(listing.createdAt);
   const isBlocked = listing.status === "BLOCKED" || listing.blocked === true;
+
+  const verification = listing.verification;
+  const verificationStatus = verification?.status;
+
+  const isVerified =
+    verification?.identityVerified === true &&
+    verification?.propertyVerified === true;
+
+  const canRequestVerification =
+    listing.status === "ACTIVE" &&
+    !isBlocked &&
+    !isVerified &&
+    verificationStatus !== "PENDING";
+
+  const nextStep =
+    verification?.nextStep ||
+    (
+      verification?.identityVerified === false
+        ? "Verifică mai întâi identitatea."
+        : verificationStatus
+          ? VERIFICATION_NEXT_STEPS[verificationStatus]
+          : verification?.message
+    );
 
   return (
     <article className={styles.card}>
@@ -89,16 +130,56 @@ export function MyListingCard({ listing }: MyListingCardProps) {
           </div>
         )}
 
-        {listing.status === "ACTIVE" && !isBlocked && (
-          <div className={styles.verificationActions}>
-            <LinkButton
-              href={`/profile/verification?listingId=${listing.id}`}
-              className={styles.verificationLink}
-            >
-              Verifică anunțul
-            </LinkButton>
-          </div>
-        )}
+        <section
+          className={styles.verificationSection}
+          aria-label="Starea verificării anunțului"
+        >
+          <h4 className={styles.verificationTitle}>
+            Verificarea anunțului
+          </h4>
+
+          <VerifiedBadge verified={isVerified} />
+
+          <p className={styles.verificationStatus}>
+            {verificationStatus
+              ? VERIFICATION_STATUS_LABELS[verificationStatus]
+              : isVerified
+                ? "Verificare aprobată"
+                : "Starea verificării nu este disponibilă"}
+          </p>
+
+          {verificationStatus === "REVOKED" && (
+            <div className={styles.revocationNote} role="note">
+              <strong>Verificarea a fost retrasă</strong>
+
+              <span>
+        Motiv:{" "}
+                {verification?.revocationReason || "Motiv nespecificat"}
+      </span>
+            </div>
+          )}
+
+          {nextStep && (
+            <p className={styles.verificationDescription}>
+              <strong>Următorul pas: </strong>
+              {nextStep}
+            </p>
+          )}
+
+          {canRequestVerification && (
+            <div className={styles.verificationActions}>
+              <LinkButton
+                href={`/profile/verification?listingId=${listing.id}`}
+                className={styles.verificationLink}
+              >
+                {verificationStatus === "REVOKED" ||
+                verificationStatus === "REJECTED"
+                  ? "Reia verificarea"
+                  : "Verifică anunțul"}
+              </LinkButton>
+            </div>
+          )}
+        </section>
 
         <ListingStatusActions listing={listing} />
       </div>

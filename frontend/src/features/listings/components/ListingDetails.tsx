@@ -9,6 +9,7 @@ import {
   formatRooms,
 } from "../utils/formatters";
 import styles from "./ListingDetails.module.css";
+import { VerifiedBadge } from "@/shared/components/VerifiedBadge";
 
 export interface ListingDetailsProps {
   listing: ListingDetailsData;
@@ -28,6 +29,12 @@ export function ListingDetails({ listing }: ListingDetailsProps) {
     <div className={styles.details}>
       <header className={styles.header}>
         <h1 className={styles.title}>{listing.title}</h1>
+        <VerifiedBadge
+          verified={
+            listing.verification?.identityVerified === true &&
+            listing.verification?.propertyVerified === true
+          }
+        />
         <p className={styles.price}>
           {formatPrice(listing.price, listing.currency)}
           <span className={styles.perMonth}> / lună</span>
