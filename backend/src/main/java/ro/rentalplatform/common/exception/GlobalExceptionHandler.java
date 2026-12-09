@@ -7,11 +7,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import ro.rentalplatform.geo.infra.ProviderUnavailableException;
 import ro.rentalplatform.location.exception.CoordinatesNotFoundException;
 import ro.rentalplatform.location.exception.TooManyRequestsException;
 import ro.rentalplatform.storage.InvalidImageException;
@@ -50,6 +52,14 @@ public class GlobalExceptionHandler {
         String message = "Valoarea parametrului „" + ex.getName() + "” nu este validă.";
         return build(HttpStatus.BAD_REQUEST, message, request,
                 List.of(new FieldErrorDto(ex.getName(), message)));
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(MissingServletRequestParameterException ex,
+                                                       HttpServletRequest request) {
+        String message = "Parametrul „" + ex.getParameterName() + "” este obligatoriu.";
+        return build(HttpStatus.BAD_REQUEST, message, request,
+                List.of(new FieldErrorDto(ex.getParameterName(), message)));
     }
 
     @ExceptionHandler(BadCredentialsAppException.class)
@@ -99,6 +109,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleTooManyRequests(TooManyRequestsException ex,
                                                           HttpServletRequest request) {
         return build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ProviderUnavailableException.class)
+    public ResponseEntity<ApiError> handleProviderUnavailable(ProviderUnavailableException ex,
+                                                              HttpServletRequest request) {
+        log.warn("Furnizorul {} este indisponibil la {}: {}", ex.getProvider(), request.getRequestURI(), ex.getMessage());
+        return build(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Serviciul de hărți este temporar indisponibil. Încearcă din nou mai târziu.",
+                request,
+                null
+        );
     }
 
     @ExceptionHandler(Exception.class)

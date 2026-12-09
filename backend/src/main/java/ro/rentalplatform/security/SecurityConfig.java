@@ -41,6 +41,9 @@ public class SecurityConfig {
                         // Căutarea, harta și detaliile anunțurilor sunt publice (CAUT-01, DET-01).
                         .requestMatchers(HttpMethod.GET, "/api/listings", "/api/listings/map", "/api/listings/{id}")
                                 .permitAll()
+                        // Facilitățile din apropiere și traseele sunt publice, doar pentru anunțuri ACTIVE (ZONA-01, TRASEU-03, NF-25).
+                        .requestMatchers(HttpMethod.GET, "/api/listings/{id}/nearby", "/api/listings/{id}/routes")
+                                .permitAll()
                         // „Cererile mele” rămân doar pentru chiriași; regula stă înaintea celei publice.
                         .requestMatchers(HttpMethod.GET, "/api/requests/mine", "/api/requests/mine/**")
                                 .hasRole("TENANT")

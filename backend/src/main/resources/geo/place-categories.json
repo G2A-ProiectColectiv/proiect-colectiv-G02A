@@ -1,0 +1,66 @@
+[
+  {
+    "category": "TRANSPORT",
+    "radiusM": 1500,
+    "maxCandidates": 8,
+    "tags": [
+      { "key": "station", "value": "subway", "label": "Stație de metrou" },
+      { "key": "railway", "value": "station", "label": "Gară" },
+      { "key": "railway", "value": "tram_stop", "label": "Stație de tramvai" },
+      { "key": "highway", "value": "bus_stop", "label": "Stație de autobuz" },
+      { "key": "public_transport", "value": "platform", "label": "Stație transport public" }
+    ]
+  },
+  {
+    "category": "EDUCATION",
+    "radiusM": 2000,
+    "maxCandidates": 8,
+    "tags": [
+      { "key": "amenity", "value": "university", "label": "Universitate" },
+      { "key": "amenity", "value": "college", "label": "Facultate / Colegiu" },
+      { "key": "amenity", "value": "school", "label": "Școală / Liceu" },
+      { "key": "amenity", "value": "kindergarten", "label": "Grădiniță" }
+    ]
+  },
+  {
+    "category": "SHOPPING",
+    "radiusM": 1500,
+    "maxCandidates": 8,
+    "tags": [
+      { "key": "shop", "value": "supermarket", "label": "Supermarket" },
+      { "key": "shop", "value": "mall", "label": "Centru comercial" },
+      { "key": "shop", "value": "convenience", "label": "Magazin alimentar" }
+    ]
+  },
+  {
+    "category": "HEALTH",
+    "radiusM": 2000,
+    "maxCandidates": 8,
+    "tags": [
+      { "key": "amenity", "value": "pharmacy", "label": "Farmacie" },
+      { "key": "amenity", "value": "hospital", "label": "Spital" },
+      { "key": "amenity", "value": "clinic", "label": "Clinică" }
+    ]
+  },
+  {
+    "category": "SPORT_LEISURE",
+    "radiusM": 2000,
+    "maxCandidates": 8,
+    "tags": [
+      { "key": "leisure", "value": "fitness_centre", "label": "Sală de sport" },
+      { "key": "leisure", "value": "sports_centre", "label": "Centru sportiv" },
+      { "key": "leisure", "value": "park", "label": "Parc" }
+    ]
+  },
+  {
+    "category": "CULTURE",
+    "radiusM": 2500,
+    "maxCandidates": 6,
+    "tags": [
+      { "key": "tourism", "value": "museum", "label": "Muzeu" },
+      { "key": "amenity", "value": "theatre", "label": "Teatru" },
+      { "key": "amenity", "value": "cinema", "label": "Cinematograf" },
+      { "key": "amenity", "value": "library", "label": "Bibliotecă" }
+    ]
+  }
+]
