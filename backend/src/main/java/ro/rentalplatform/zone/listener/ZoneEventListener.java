@@ -2,6 +2,7 @@ package ro.rentalplatform.zone.listener;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -14,6 +15,7 @@ import ro.rentalplatform.zone.service.ZoneComputationService;
  * Declanșează în fundal calculul facilităților după activarea unui anunț sau schimbarea coordonatelor (GEOD-05, ZONA-05).
  */
 @Component
+@ConditionalOnProperty(name = "app.geo.async-listener.enabled", havingValue = "true", matchIfMissing = true)
 public class ZoneEventListener {
 
     private static final Logger log = LoggerFactory.getLogger(ZoneEventListener.class);
