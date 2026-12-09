@@ -105,6 +105,12 @@ public class Listing extends BaseEntity implements OwnedResource {
     @Column(name = "blocked_by")
     private Long blockedBy;
 
+    @Column(name = "zone_computed_at")
+    private Instant zoneComputedAt;
+
+    @Column(name = "zone_last_attempt_at")
+    private Instant zoneLastAttemptAt;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "listing_amenities", joinColumns = @JoinColumn(name = "listing_id"))
     @Column(name = "amenity", nullable = false, length = 30)

@@ -19,6 +19,7 @@ import ro.rentalplatform.listing.dto.ListingReference;
 import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.dto.UpdateListingDto;
 import ro.rentalplatform.listing.event.ListingActivatedEvent;
+import ro.rentalplatform.listing.event.ListingCoordinatesChangedEvent;
 import ro.rentalplatform.listing.event.ListingsDeletedEvent;
 import ro.rentalplatform.listing.mapper.ListingMapper;
 import ro.rentalplatform.listing.repository.ListingRepository;
@@ -98,7 +99,11 @@ public class ListingServiceImpl implements ListingService {
     @Transactional
     public ListingDto update(Long id, UpdateListingDto dto) {
         Listing listing = findOwnedActiveOrNonDeleted(id);
+        double oldLatitude = listing.getLatitude();
+        double oldLongitude = listing.getLongitude();
         Coordinates coordinates = locationService.parse(dto.googleMapsUrl());
+        boolean coordinatesChanged = Double.compare(oldLatitude, coordinates.latitude()) != 0
+                || Double.compare(oldLongitude, coordinates.longitude()) != 0;
 
         listing.setTitle(dto.title().trim());
         listing.setDescription(dto.description().trim());
@@ -118,8 +123,21 @@ public class ListingServiceImpl implements ListingService {
         if (dto.amenities() != null) {
             listing.getAmenities().addAll(dto.amenities());
         }
+        if (coordinatesChanged) {
+            listing.setZoneComputedAt(null);
+            listing.setZoneLastAttemptAt(null);
+        }
 
         Listing saved = listingRepository.save(listing);
+        if (coordinatesChanged) {
+            eventPublisher.publishEvent(new ListingCoordinatesChangedEvent(
+                    saved.getId(),
+                    oldLatitude,
+                    oldLongitude,
+                    coordinates.latitude(),
+                    coordinates.longitude()
+            ));
+        }
         return listingMapper.toDto(saved);
     }
 
