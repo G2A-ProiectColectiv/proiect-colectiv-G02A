@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Verificare respinsă</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Verificarea a fost respinsă</h2>
+    <p>Bună <span th:text="${firstName}">Proprietar</span>,</p>
+    <p>
+        Cererea ta pentru <strong th:text="${verificationLabel}">verificarea identității</strong> a fost respinsă.
+    </p>
+    <p th:if="${not #strings.isEmpty(reason)}">
+        <strong>Motiv:</strong> <span th:text="${reason}">Document ilizibil</span>
+    </p>
+    <p th:if="${not #strings.isEmpty(comment)}">
+        <strong>Detalii:</strong> <span th:text="${comment}">Comentariu</span>
+    </p>
+    <p>Poți încărca documente noi din secțiunea de verificare a contului tău.</p>
+    <p>
+        <a th:href="${verificationUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Reia verificarea
+        </a>
+    </p>
+</section>
+</body>
+</html>

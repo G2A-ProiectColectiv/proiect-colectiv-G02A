@@ -59,6 +59,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/alerts/unsubscribe", "/api/alerts/unsubscribe/**").permitAll()
                         // Căutările salvate: doar chiriași (CAUT-10).
                         .requestMatchers("/api/saved-searches/**").hasRole("TENANT")
+                        // Raportările: doar chiriași și proprietari (RAP-01, adminul primește 403).
+                        .requestMatchers("/api/reports/**").hasAnyRole("TENANT", "LANDLORD")
+                        // Verificările: doar proprietari (VER-01).
+                        .requestMatchers("/api/verifications/**").hasRole("LANDLORD")
                         // Panoul de administrare (ADM-02, PADM-04).
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

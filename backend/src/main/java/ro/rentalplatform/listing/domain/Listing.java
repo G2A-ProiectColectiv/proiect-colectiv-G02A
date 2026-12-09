@@ -111,6 +111,12 @@ public class Listing extends BaseEntity implements OwnedResource {
     @Column(name = "zone_last_attempt_at")
     private Instant zoneLastAttemptAt;
 
+    @Column(name = "property_verified_at")
+    private Instant propertyVerifiedAt;
+
+    @Column(name = "cadastral_number", length = 100)
+    private String cadastralNumber;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "listing_amenities", joinColumns = @JoinColumn(name = "listing_id"))
     @Column(name = "amenity", nullable = false, length = 30)

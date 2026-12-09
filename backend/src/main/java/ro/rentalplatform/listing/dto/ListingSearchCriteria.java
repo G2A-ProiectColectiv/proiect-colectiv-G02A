@@ -55,11 +55,21 @@ public record ListingSearchCriteria(
 
         Currency currency,
 
+        Boolean verifiedOnly,
+
         Instant createdAfter
 ) {
 
+    public ListingSearchCriteria(BigDecimal minPrice, BigDecimal maxPrice, PropertyType type, Short minRooms,
+                                 Short minBathrooms, BigDecimal minArea, BigDecimal maxArea, String city,
+                                 Set<Amenity> amenities, LocalDate availableBy, Currency currency,
+                                 Instant createdAfter) {
+        this(minPrice, maxPrice, type, minRooms, minBathrooms, minArea, maxArea, city,
+                amenities, availableBy, currency, null, createdAfter);
+    }
+
     public ListingSearchCriteria withCreatedAfter(Instant moment) {
         return new ListingSearchCriteria(minPrice, maxPrice, type, minRooms, minBathrooms, minArea, maxArea,
-                city, amenities, availableBy, currency, moment);
+                city, amenities, availableBy, currency, verifiedOnly, moment);
     }
 }

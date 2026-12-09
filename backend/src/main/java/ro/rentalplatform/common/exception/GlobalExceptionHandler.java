@@ -91,7 +91,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> handleMaxUploadSize(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, "Fișierul este prea mare. Dimensiunea maximă permisă este 5 MB.", request, null);
+        return build(HttpStatus.BAD_REQUEST, "Fișierul este prea mare și depășește dimensiunea maximă permisă.", request, null);
     }
 
     @ExceptionHandler(ConflictException.class)

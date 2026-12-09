@@ -14,38 +14,54 @@ import ro.rentalplatform.listing.dto.ModerationListingDetails;
 import ro.rentalplatform.listing.dto.ModerationListingFilter;
 import ro.rentalplatform.listing.dto.ModerationListingSummary;
 import ro.rentalplatform.listing.service.ListingModerationService;
+import ro.rentalplatform.report.domain.ReportTargetType;
+import ro.rentalplatform.report.service.OpenReportCounter;
 import ro.rentalplatform.security.CurrentUserProvider;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class AdminListingServiceImpl implements AdminListingService {
 
     private final ListingModerationService moderationService;
+    private final OpenReportCounter openReportCounter;
     private final CurrentUserProvider currentUserProvider;
 
     public AdminListingServiceImpl(ListingModerationService moderationService,
+                                   OpenReportCounter openReportCounter,
                                    CurrentUserProvider currentUserProvider) {
         this.moderationService = moderationService;
+        this.openReportCounter = openReportCounter;
         this.currentUserProvider = currentUserProvider;
     }
 
     @Override
     @Transactional(readOnly = true)
     public PageResponse<AdminListingSummaryDto> search(AdminListingSearchCriteria criteria, Pageable pageable) {
+        boolean onlyOpenReports = criteria != null && Boolean.TRUE.equals(criteria.hasOpenReports());
+        Set<Long> openReportIds = onlyOpenReports
+                ? openReportCounter.findTargetIdsWithOpenReports(ReportTargetType.LISTING)
+                : null;
+
         ModerationListingFilter filter = criteria == null
-                ? new ModerationListingFilter(null, null, null, null, null)
+                ? new ModerationListingFilter(null, null, null, null, null, null)
                 : new ModerationListingFilter(
                         criteria.title(),
                         criteria.owner(),
                         criteria.city(),
                         criteria.status(),
-                        criteria.hasOpenReports()
+                        criteria.hasOpenReports(),
+                        openReportIds
                 );
 
         PageResponse<ModerationListingSummary> page = moderationService.search(filter, pageable);
+        List<Long> listingIds = page.items().stream().map(ModerationListingSummary::id).toList();
+        Map<Long, Long> openCounts = openReportCounter.countOpenByTargets(ReportTargetType.LISTING, listingIds);
+
         List<AdminListingSummaryDto> items = page.items().stream()
-                .map(AdminListingServiceImpl::toSummaryDto)
+                .map(summary -> toSummaryDto(summary, openCounts.getOrDefault(summary.id(), 0L)))
                 .toList();
 
         return new PageResponse<>(items, page.page(), page.size(), page.totalElements(), page.totalPages());
@@ -80,7 +96,7 @@ public class AdminListingServiceImpl implements AdminListingService {
                 .orElseThrow(() -> new NotFoundException("Administratorul nu a fost găsit."));
     }
 
-    private static AdminListingSummaryDto toSummaryDto(ModerationListingSummary summary) {
+    private static AdminListingSummaryDto toSummaryDto(ModerationListingSummary summary, long openReports) {
         return new AdminListingSummaryDto(
                 summary.id(),
                 summary.title(),
@@ -95,7 +111,7 @@ public class AdminListingServiceImpl implements AdminListingService {
                 summary.currency(),
                 summary.status(),
                 summary.createdAt(),
-                0L
+                openReports
         );
     }
 

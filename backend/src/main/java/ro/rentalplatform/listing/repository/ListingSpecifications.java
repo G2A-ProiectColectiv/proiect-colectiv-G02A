@@ -49,6 +49,7 @@ public final class ListingSpecifications {
             specs.add(hasAllAmenities(criteria.amenities()));
             specs.add(availableBy(criteria.availableBy()));
             specs.add(currency(criteria.currency()));
+            specs.add(verifiedOnly(criteria.verifiedOnly()));
             specs.add(createdAfter(criteria.createdAfter()));
         }
         return allOf(specs);
@@ -174,6 +175,20 @@ public final class ListingSpecifications {
             return null;
         }
         return (root, query, cb) -> cb.greaterThan(root.get("createdAt"), moment);
+    }
+
+    /** Doar anunțurile cu proprietatea verificată și proprietar cu identitatea verificată (BADGE-03). */
+    public static Specification<Listing> verifiedOnly(Boolean verifiedOnly) {
+        if (!Boolean.TRUE.equals(verifiedOnly)) {
+            return null;
+        }
+        return (root, query, cb) -> {
+            Join<Listing, User> landlord = root.join("landlord");
+            return cb.and(
+                    cb.isNotNull(root.get("propertyVerifiedAt")),
+                    cb.isNotNull(landlord.get("identityVerifiedAt"))
+            );
+        };
     }
 
     /** Anunțurile din dreptunghiul vizibil pe hartă (HARTA-04). */

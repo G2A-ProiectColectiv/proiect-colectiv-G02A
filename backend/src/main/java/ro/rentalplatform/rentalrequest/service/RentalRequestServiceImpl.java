@@ -31,8 +31,12 @@ import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class RentalRequestServiceImpl implements RentalRequestService {
@@ -67,15 +71,30 @@ public class RentalRequestServiceImpl implements RentalRequestService {
     @Override
     @Transactional(readOnly = true)
     public Optional<RentalRequestReference> findReference(Long id) {
-        return requestRepository.findById(id).map(request -> {
-            boolean ownerActive = request.getTenant().getStatus() == UserStatus.ACTIVE;
-            return new RentalRequestReference(
-                    request.getId(),
-                    request.getTitle(),
-                    request.getTenant().getId(),
-                    request.getStatus() == RequestStatus.ACTIVE && ownerActive,
-                    request.getStatus() == RequestStatus.DELETED);
-        });
+        return requestRepository.findById(id).map(RentalRequestServiceImpl::toReference);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, RentalRequestReference> findReferences(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        return requestRepository.findAllWithTenantByIdIn(ids).stream()
+                .map(RentalRequestServiceImpl::toReference)
+                .collect(Collectors.toMap(RentalRequestReference::id, Function.identity()));
+    }
+
+    private static RentalRequestReference toReference(RentalRequest request) {
+        boolean ownerActive = request.getTenant().getStatus() == UserStatus.ACTIVE;
+        return new RentalRequestReference(
+                request.getId(),
+                request.getTitle(),
+                request.getTenant().getId(),
+                request.getStatus(),
+                request.getStatus() == RequestStatus.ACTIVE && ownerActive,
+                request.getStatus() == RequestStatus.DELETED
+        );
     }
 
     // ------------------------------------------------------------------ create

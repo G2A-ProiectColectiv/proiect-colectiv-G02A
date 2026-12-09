@@ -4,6 +4,7 @@ import ro.rentalplatform.listing.domain.Amenity;
 import ro.rentalplatform.listing.domain.Currency;
 import ro.rentalplatform.listing.domain.ListingStatus;
 import ro.rentalplatform.listing.domain.PropertyType;
+import ro.rentalplatform.verification.dto.VerificationBadgeDto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -35,8 +36,18 @@ public record ListingDetailsDto(
         List<ListingImageDto> images,
         Owner owner,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        VerificationBadgeDto verification
 ) {
+
+    public ListingDetailsDto withVerification(boolean ownerIdentityVerified, VerificationBadgeDto verification) {
+        return new ListingDetailsDto(
+                id, title, description, type, price, currency, rooms, bathrooms, areaSqm,
+                address, city, amenities, availableFrom, googleMapsUrl, latitude, longitude,
+                status, images, owner.withIdentityVerified(ownerIdentityVerified),
+                createdAt, updatedAt, verification
+        );
+    }
 
     /** Datele publice ale proprietarului. {@code phone} apare doar pentru utilizatorii autentificați. */
     public record Owner(
@@ -44,7 +55,11 @@ public record ListingDetailsDto(
             String firstName,
             String lastName,
             String avatarUrl,
-            String phone
+            String phone,
+            boolean identityVerified
     ) {
+        public Owner withIdentityVerified(boolean verified) {
+            return new Owner(id, firstName, lastName, avatarUrl, phone, verified);
+        }
     }
 }

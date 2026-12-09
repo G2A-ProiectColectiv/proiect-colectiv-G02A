@@ -36,7 +36,7 @@ import java.util.Set;
 @RequestMapping("/api/listings")
 public class ListingSearchController {
 
-    private static final Set<String> SORT_FIELDS = Set.of("price", "createdAt");
+    private static final Set<String> SORT_FIELDS = Set.of("price", "createdAt", "verified");
     /** Prețurile în monede diferite nu se pot compara, deci sortarea după preț cere moneda (CAUT-18). */
     private static final Set<String> CURRENCY_SORT_FIELDS = Set.of("price");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");

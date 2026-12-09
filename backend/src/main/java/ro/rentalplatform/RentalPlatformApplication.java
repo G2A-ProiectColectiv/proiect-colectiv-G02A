@@ -8,10 +8,12 @@ import ro.rentalplatform.location.config.LocationProperties;
 import ro.rentalplatform.notification.config.NotificationProperties;
 import ro.rentalplatform.security.JwtProperties;
 import ro.rentalplatform.storage.StorageProperties;
+import ro.rentalplatform.storage.privatefile.PrivateStorageProperties;
+import ro.rentalplatform.verification.config.VerificationProperties;
 
 @SpringBootApplication
-@EnableConfigurationProperties({JwtProperties.class, StorageProperties.class, LocationProperties.class,
-        AlertProperties.class, NotificationProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, StorageProperties.class, PrivateStorageProperties.class,
+        LocationProperties.class, AlertProperties.class, NotificationProperties.class, VerificationProperties.class})
 public class RentalPlatformApplication {
 
     public static void main(String[] args) {

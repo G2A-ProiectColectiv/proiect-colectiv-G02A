@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Filtre pentru tabelul de anunțuri al administratorului (PADM-05, PADM-06).
@@ -33,7 +34,7 @@ public final class AdminListingSpecifications {
             specs.add(hasOwner(filter.owner()));
             specs.add(inCity(filter.city()));
             specs.add(hasStatus(filter.status()));
-            specs.add(withOpenReports(filter.hasOpenReports()));
+            specs.add(withOpenReports(filter.hasOpenReports(), filter.openReportTargetIds()));
         }
         return Specification.allOf(specs.stream().filter(Objects::nonNull).toList());
     }
@@ -101,11 +102,14 @@ public final class AdminListingSpecifications {
         return (root, query, cb) -> cb.equal(root.get("status"), status);
     }
 
-    public static Specification<Listing> withOpenReports(Boolean hasOpenReports) {
+    public static Specification<Listing> withOpenReports(Boolean hasOpenReports, Set<Long> openReportTargetIds) {
         if (!Boolean.TRUE.equals(hasOpenReports)) {
             return null;
         }
-        return (root, query, cb) -> cb.disjunction();
+        if (openReportTargetIds == null || openReportTargetIds.isEmpty()) {
+            return (root, query, cb) -> cb.disjunction();
+        }
+        return (root, query, cb) -> root.get("id").in(openReportTargetIds);
     }
 
     private static String escapeLike(String value) {

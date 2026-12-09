@@ -33,6 +33,8 @@ public class ListingUserDataCleaner implements UserDataCleaner {
                 .toList();
         for (Listing listing : listings) {
             listing.setStatus(ListingStatus.DELETED);
+            listing.setPropertyVerifiedAt(null);
+            listing.setCadastralNumber(null);
             listing.getImages().clear();
         }
         listingRepository.saveAll(listings);

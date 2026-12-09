@@ -1,5 +1,8 @@
 package ro.rentalplatform.listing.service;
 
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -33,17 +36,39 @@ public class ListingSearchServiceImpl implements ListingSearchService {
 
     private final ListingRepository listingRepository;
     private final ListingMapper listingMapper;
+    private final List<ListingSummaryEnricher> summaryEnrichers;
+    private final List<ListingDetailsEnricher> detailsEnrichers;
 
-    public ListingSearchServiceImpl(ListingRepository listingRepository, ListingMapper listingMapper) {
+    public ListingSearchServiceImpl(ListingRepository listingRepository,
+                                    ListingMapper listingMapper,
+                                    List<ListingSummaryEnricher> summaryEnrichers,
+                                    List<ListingDetailsEnricher> detailsEnrichers) {
         this.listingRepository = listingRepository;
         this.listingMapper = listingMapper;
+        this.summaryEnrichers = summaryEnrichers != null ? summaryEnrichers : List.of();
+        this.detailsEnrichers = detailsEnrichers != null ? detailsEnrichers : List.of();
     }
 
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ListingSummaryDto> search(ListingSearchCriteria criteria, Pageable pageable) {
         Specification<Listing> spec = ListingSpecifications.fromCriteria(criteria);
-        return PageResponse.from(listingRepository.findAll(spec, pageable).map(listingMapper::toSummaryDto));
+        Sort.Order verifiedOrder = pageable.getSort().getOrderFor("verified");
+        Pageable effectivePageable = pageable;
+        if (verifiedOrder != null) {
+            spec = spec.and(orderByVerified(verifiedOrder.isDescending()));
+            effectivePageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        }
+        PageResponse<ListingSummaryDto> page = PageResponse.from(
+                listingRepository.findAll(spec, effectivePageable).map(listingMapper::toSummaryDto)
+        );
+        return new PageResponse<>(
+                enrichSummaries(page.items()),
+                page.page(),
+                page.size(),
+                page.totalElements(),
+                page.totalPages()
+        );
     }
 
     @Override
@@ -62,7 +87,10 @@ public class ListingSearchServiceImpl implements ListingSearchService {
         }
         Specification<Listing> spec = ListingSpecifications.fromCriteria(null)
                 .and(ListingSpecifications.hasIdIn(ids));
-        return listingRepository.findAll(spec).stream().map(listingMapper::toSummaryDto).toList();
+        List<ListingSummaryDto> summaries = listingRepository.findAll(spec).stream()
+                .map(listingMapper::toSummaryDto)
+                .toList();
+        return enrichSummaries(summaries);
     }
 
     @Override
@@ -123,10 +151,11 @@ public class ListingSearchServiceImpl implements ListingSearchService {
                 landlord.getFirstName(),
                 landlord.getLastName(),
                 landlord.getAvatarUrl(),
-                viewerAuthenticated ? landlord.getPhone() : null
+                viewerAuthenticated ? landlord.getPhone() : null,
+                landlord.getIdentityVerifiedAt() != null
         );
 
-        return new ListingDetailsDto(
+        ListingDetailsDto dto = new ListingDetailsDto(
                 listing.getId(),
                 listing.getTitle(),
                 listing.getDescription(),
@@ -147,7 +176,37 @@ public class ListingSearchServiceImpl implements ListingSearchService {
                 listingMapper.mapImages(listing.getImages()),
                 owner,
                 listing.getCreatedAt(),
-                listing.getUpdatedAt()
+                listing.getUpdatedAt(),
+                null
         );
+        for (ListingDetailsEnricher enricher : detailsEnrichers) {
+            dto = enricher.enrich(dto);
+        }
+        return dto;
+    }
+
+    private List<ListingSummaryDto> enrichSummaries(List<ListingSummaryDto> items) {
+        List<ListingSummaryDto> enriched = items;
+        for (ListingSummaryEnricher enricher : summaryEnrichers) {
+            enriched = enricher.enrich(enriched);
+        }
+        return enriched;
+    }
+
+    private static Specification<Listing> orderByVerified(boolean descending) {
+        return (root, query, cb) -> {
+            if (query != null && query.getResultType() != Long.class && query.getResultType() != long.class) {
+                Join<Listing, User> landlord = root.join("landlord");
+                Expression<Integer> verifiedRank = cb.<Integer>selectCase()
+                        .when(cb.and(
+                                cb.isNotNull(root.get("propertyVerifiedAt")),
+                                cb.isNotNull(landlord.get("identityVerifiedAt"))
+                        ), 1)
+                        .otherwise(0);
+                Order primary = descending ? cb.desc(verifiedRank) : cb.asc(verifiedRank);
+                query.orderBy(primary, cb.desc(root.get("createdAt")), cb.desc(root.get("id")));
+            }
+            return cb.conjunction();
+        };
     }
 }

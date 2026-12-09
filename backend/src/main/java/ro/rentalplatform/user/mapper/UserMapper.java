@@ -11,5 +11,6 @@ public interface UserMapper {
 
     @Mapping(target = "role", expression = "java(user.getRole() != null ? user.getRole().name() : null)")
     @Mapping(target = "status", expression = "java(user.getStatus() != null ? user.getStatus().name() : null)")
+    @Mapping(target = "identityVerified", expression = "java(user.getIdentityVerifiedAt() != null)")
     UserDto toDto(User user);
 }
