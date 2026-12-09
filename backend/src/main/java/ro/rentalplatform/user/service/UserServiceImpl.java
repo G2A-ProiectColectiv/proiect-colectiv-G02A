@@ -1,5 +1,6 @@
 package ro.rentalplatform.user.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -10,11 +11,14 @@ import ro.rentalplatform.storage.StoredImage;
 import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.dto.UpdateProfileRequest;
 import ro.rentalplatform.user.dto.UserDto;
+import ro.rentalplatform.user.event.UserNameChangedEvent;
 import ro.rentalplatform.user.mapper.UserMapper;
 import ro.rentalplatform.user.repository.UserRepository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -22,15 +26,18 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final CurrentUserProvider currentUserProvider;
     private final ImageStorageService imageStorageService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public UserServiceImpl(UserRepository userRepository,
                           UserMapper userMapper,
                           CurrentUserProvider currentUserProvider,
-                          ImageStorageService imageStorageService) {
+                          ImageStorageService imageStorageService,
+                          ApplicationEventPublisher eventPublisher) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.currentUserProvider = currentUserProvider;
         this.imageStorageService = imageStorageService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -61,13 +68,25 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto updateProfile(UpdateProfileRequest request) {
         User user = getCurrentUserEntity();
+        String oldFirstName = user.getFirstName();
+        String oldLastName = user.getLastName();
+        String newFirstName = request.firstName().trim();
+        String newLastName = request.lastName().trim();
 
-        user.setFirstName(request.firstName().trim());
-        user.setLastName(request.lastName().trim());
+        user.setFirstName(newFirstName);
+        user.setLastName(newLastName);
         user.setPhone(request.phone() == null ? null : request.phone().trim());
         user.setBio(request.bio() == null ? null : request.bio().trim());
 
-        return userMapper.toDto(userRepository.save(user));
+        User saved = userRepository.save(user);
+        if (!Objects.equals(oldFirstName, newFirstName) || !Objects.equals(oldLastName, newLastName)) {
+            eventPublisher.publishEvent(new UserNameChangedEvent(
+                    saved.getId(),
+                    oldFirstName + " " + oldLastName,
+                    newFirstName + " " + newLastName
+            ));
+        }
+        return userMapper.toDto(saved);
     }
 
     @Override
@@ -101,6 +120,26 @@ public class UserServiceImpl implements UserService {
         if (oldAvatar != null && !oldAvatar.isBlank()) {
             imageStorageService.delete(oldAvatar);
         }
+    }
+
+    @Override
+    @Transactional
+    public void markIdentityVerified(Long userId, Instant verifiedAt, String verifiedName) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Utilizatorul nu a fost găsit."));
+        user.setIdentityVerifiedAt(verifiedAt);
+        user.setIdentityVerifiedName(verifiedName);
+        userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void clearIdentityVerification(Long userId) {
+        userRepository.findById(userId).ifPresent(user -> {
+            user.setIdentityVerifiedAt(null);
+            user.setIdentityVerifiedName(null);
+            userRepository.save(user);
+        });
     }
 
     private User getCurrentUserEntity() {

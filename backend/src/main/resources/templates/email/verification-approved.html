@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Verificare aprobată</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Verificarea a fost aprobată</h2>
+    <p>Bună <span th:text="${firstName}">Proprietar</span>,</p>
+    <p>
+        Cererea ta pentru <strong th:text="${verificationLabel}">verificarea identității</strong> a fost aprobată.
+    </p>
+    <p th:if="${not #strings.isEmpty(expiresAt)}">
+        Verificarea este valabilă până la data de <strong th:text="${expiresAt}">01.01.2028</strong>.
+    </p>
+    <p>
+        <a th:href="${verificationUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Vezi verificările mele
+        </a>
+    </p>
+</section>
+</body>
+</html>

@@ -118,6 +118,8 @@ public class ListingModerationServiceImpl implements ListingModerationService {
         listing.setStatus(ListingStatus.DELETED);
         listing.setBlockReason(reason);
         listing.setBlockedBy(adminId);
+        listing.setPropertyVerifiedAt(null);
+        listing.setCadastralNumber(null);
         listing.getImages().clear();
         Listing saved = listingRepository.save(listing);
 

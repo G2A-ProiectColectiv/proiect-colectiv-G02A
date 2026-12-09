@@ -10,3 +10,4 @@ build/
 uploads/**
 !uploads/**/
 !uploads/**/.gitkeep
+private-uploads/

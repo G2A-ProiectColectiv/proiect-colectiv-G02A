@@ -10,6 +10,8 @@ import ro.rentalplatform.rentalrequest.dto.RentalRequestReference;
 import ro.rentalplatform.rentalrequest.dto.RentalRequestSummaryDto;
 import ro.rentalplatform.rentalrequest.dto.UpdateRentalRequestDto;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 public interface RentalRequestService {
@@ -34,4 +36,7 @@ public interface RentalRequestService {
 
     /** Vedere minimală a oricărei cereri (și a celor neactive), pentru alte module; inexistentă → gol. */
     Optional<RentalRequestReference> findReference(Long id);
+
+    /** Vederi minimale în lot pentru alte module (fără N+1). */
+    Map<Long, RentalRequestReference> findReferences(Collection<Long> ids);
 }

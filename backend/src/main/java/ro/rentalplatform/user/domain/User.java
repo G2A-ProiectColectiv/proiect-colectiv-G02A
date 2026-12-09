@@ -15,6 +15,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import ro.rentalplatform.common.domain.BaseEntity;
 
+import java.time.Instant;
+
 @Entity
 @Table(
         name = "users",
@@ -55,6 +57,12 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 32)
     private UserStatus status;
+
+    @Column(name = "identity_verified_at")
+    private Instant identityVerifiedAt;
+
+    @Column(name = "identity_verified_name", length = 255)
+    private String identityVerifiedName;
 
     @PrePersist
     @PreUpdate

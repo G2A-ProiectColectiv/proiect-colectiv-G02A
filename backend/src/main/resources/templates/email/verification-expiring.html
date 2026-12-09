@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Verificarea expiră în curând</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Verificarea ta expiră în curând</h2>
+    <p>Bună <span th:text="${firstName}">Proprietar</span>,</p>
+    <p>
+        Statusul aprobat pentru <strong th:text="${verificationLabel}">verificarea identității</strong>
+        expiră la data de <strong th:text="${expiresAt}">01.01.2028</strong>.
+    </p>
+    <p>După expirare va trebui să reîncarci documentele pentru a păstra badge-ul de verificare.</p>
+    <p>
+        <a th:href="${verificationUrl}" style="display:inline-block;padding:10px 16px;background-color:#0f766e;color:#ffffff;text-decoration:none;border-radius:6px;">
+            Vezi verificările mele
+        </a>
+    </p>
+</section>
+</body>
+</html>

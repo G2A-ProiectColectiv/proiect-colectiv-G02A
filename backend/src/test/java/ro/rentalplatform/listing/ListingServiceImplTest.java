@@ -80,7 +80,7 @@ class ListingServiceImplTest {
     void setUp() {
         // real ownership verifier and status policy: they are simple and part of the behaviour under test
         service = new ListingServiceImpl(listingRepository, userRepository, locationService, currentUserProvider,
-                new OwnershipVerifier(), listingMapper, new ListingStatusPolicy(), eventPublisher);
+                new OwnershipVerifier(), listingMapper, new ListingStatusPolicy(), eventPublisher, List.of());
         owner = landlord(OWNER_ID);
     }
 

@@ -33,6 +33,9 @@ public interface RentalRequestRepository extends JpaRepository<RentalRequest, Lo
     @Query("UPDATE RentalRequest r SET r.status = :status WHERE r.tenant.id = :tenantId AND r.status <> ro.rentalplatform.rentalrequest.domain.RequestStatus.DELETED")
     void markAllAsDeletedForTenant(@Param("tenantId") Long tenantId, @Param("status") RequestStatus status);
 
+    @Query("SELECT r FROM RentalRequest r JOIN FETCH r.tenant WHERE r.id IN :ids")
+    List<RentalRequest> findAllWithTenantByIdIn(@Param("ids") Collection<Long> ids);
+
     @Query("SELECT r.tenant.id, COUNT(r) FROM RentalRequest r WHERE r.tenant.id IN :tenantIds GROUP BY r.tenant.id")
     List<Object[]> countGroupedByTenantIds(@Param("tenantIds") Collection<Long> tenantIds);
 }

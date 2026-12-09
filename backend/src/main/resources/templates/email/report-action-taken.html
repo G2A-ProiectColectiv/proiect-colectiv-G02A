@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{email/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <meta charset="UTF-8" />
+    <title>Raport analizat</title>
+</head>
+<body>
+<section>
+    <h2 style="margin-top:0;">Raportul tău a fost analizat</h2>
+    <p>Bună <span th:text="${firstName}">Utilizator</span>,</p>
+    <p>
+        Îți mulțumim că ne-ai ajutat să păstrăm platforma sigură.
+        Echipa de administrare a analizat raportul tău privind <span th:text="${targetLabel}">anunțul</span>
+        și a luat o măsură corespunzătoare.
+    </p>
+</section>
+</body>
+</html>

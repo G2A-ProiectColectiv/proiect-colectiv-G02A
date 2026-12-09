@@ -4,6 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 import ro.rentalplatform.user.dto.UpdateProfileRequest;
 import ro.rentalplatform.user.dto.UserDto;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
@@ -18,4 +19,8 @@ public interface UserService {
 
     /** Utilizatorii cu id-urile date, într-o singură interogare; id-urile inexistente sunt omise. */
     List<UserDto> findByIds(Collection<Long> ids);
+
+    void markIdentityVerified(Long userId, Instant verifiedAt, String verifiedName);
+
+    void clearIdentityVerification(Long userId);
 }

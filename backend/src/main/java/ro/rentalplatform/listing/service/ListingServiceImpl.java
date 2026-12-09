@@ -13,6 +13,7 @@ import ro.rentalplatform.common.exception.NotFoundException;
 import ro.rentalplatform.common.security.OwnershipVerifier;
 import ro.rentalplatform.listing.domain.Listing;
 import ro.rentalplatform.listing.domain.ListingStatus;
+import ro.rentalplatform.listing.domain.PropertyType;
 import ro.rentalplatform.listing.dto.CreateListingDto;
 import ro.rentalplatform.listing.dto.ListingDto;
 import ro.rentalplatform.listing.dto.ListingReference;
@@ -20,6 +21,7 @@ import ro.rentalplatform.listing.dto.ListingSummaryDto;
 import ro.rentalplatform.listing.dto.UpdateListingDto;
 import ro.rentalplatform.listing.event.ListingActivatedEvent;
 import ro.rentalplatform.listing.event.ListingCoordinatesChangedEvent;
+import ro.rentalplatform.listing.event.ListingTypeChangedEvent;
 import ro.rentalplatform.listing.event.ListingsDeletedEvent;
 import ro.rentalplatform.listing.mapper.ListingMapper;
 import ro.rentalplatform.listing.repository.ListingRepository;
@@ -30,9 +32,13 @@ import ro.rentalplatform.user.domain.User;
 import ro.rentalplatform.user.domain.UserStatus;
 import ro.rentalplatform.user.repository.UserRepository;
 
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ListingServiceImpl implements ListingService {
@@ -45,6 +51,7 @@ public class ListingServiceImpl implements ListingService {
     private final ListingMapper listingMapper;
     private final ListingStatusPolicy listingStatusPolicy;
     private final ApplicationEventPublisher eventPublisher;
+    private final List<OwnerListingRowContributor> ownerRowContributors;
 
     public ListingServiceImpl(ListingRepository listingRepository,
                               UserRepository userRepository,
@@ -53,7 +60,8 @@ public class ListingServiceImpl implements ListingService {
                               OwnershipVerifier ownershipVerifier,
                               ListingMapper listingMapper,
                               ListingStatusPolicy listingStatusPolicy,
-                              ApplicationEventPublisher eventPublisher) {
+                              ApplicationEventPublisher eventPublisher,
+                              List<OwnerListingRowContributor> ownerRowContributors) {
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
         this.locationService = locationService;
@@ -62,6 +70,7 @@ public class ListingServiceImpl implements ListingService {
         this.listingMapper = listingMapper;
         this.listingStatusPolicy = listingStatusPolicy;
         this.eventPublisher = eventPublisher;
+        this.ownerRowContributors = ownerRowContributors != null ? ownerRowContributors : List.of();
     }
 
     @Override
@@ -101,9 +110,11 @@ public class ListingServiceImpl implements ListingService {
         Listing listing = findOwnedActiveOrNonDeleted(id);
         double oldLatitude = listing.getLatitude();
         double oldLongitude = listing.getLongitude();
+        PropertyType oldType = listing.getType();
         Coordinates coordinates = locationService.parse(dto.googleMapsUrl());
         boolean coordinatesChanged = Double.compare(oldLatitude, coordinates.latitude()) != 0
                 || Double.compare(oldLongitude, coordinates.longitude()) != 0;
+        boolean typeChanged = oldType != dto.type();
 
         listing.setTitle(dto.title().trim());
         listing.setDescription(dto.description().trim());
@@ -138,6 +149,9 @@ public class ListingServiceImpl implements ListingService {
                     coordinates.longitude()
             ));
         }
+        if (typeChanged) {
+            eventPublisher.publishEvent(new ListingTypeChangedEvent(saved.getId(), oldType, dto.type()));
+        }
         return listingMapper.toDto(saved);
     }
 
@@ -169,7 +183,18 @@ public class ListingServiceImpl implements ListingService {
         } else {
             page = listingRepository.findByLandlordIdAndStatus(landlordId, status, sortedPageable);
         }
-        return PageResponse.from(page.map(listingMapper::toSummaryDto));
+        PageResponse<ListingSummaryDto> response = PageResponse.from(page.map(listingMapper::toSummaryDto));
+        List<ListingSummaryDto> enriched = response.items();
+        for (OwnerListingRowContributor contributor : ownerRowContributors) {
+            enriched = contributor.contribute(landlordId, enriched);
+        }
+        return new PageResponse<>(
+                enriched,
+                response.page(),
+                response.size(),
+                response.totalElements(),
+                response.totalPages()
+        );
     }
 
     @Override
@@ -196,6 +221,8 @@ public class ListingServiceImpl implements ListingService {
     public void delete(Long id) {
         Listing listing = findOwnedActiveOrNonDeleted(id);
         listing.setStatus(ListingStatus.DELETED);
+        listing.setPropertyVerifiedAt(null);
+        listing.setCadastralNumber(null);
         listing.getImages().clear();
         listingRepository.save(listing);
         eventPublisher.publishEvent(new ListingsDeletedEvent(List.of(listing.getId())));
@@ -213,15 +240,30 @@ public class ListingServiceImpl implements ListingService {
     @Override
     @Transactional(readOnly = true)
     public Optional<ListingReference> findReference(Long id) {
-        return listingRepository.findById(id).map(listing -> {
-            boolean ownerActive = listing.getLandlord().getStatus() == UserStatus.ACTIVE;
-            return new ListingReference(
-                    listing.getId(),
-                    listing.getTitle(),
-                    listing.getLandlord().getId(),
-                    listing.getStatus() == ListingStatus.ACTIVE && ownerActive,
-                    listing.getStatus() == ListingStatus.DELETED);
-        });
+        return listingRepository.findById(id).map(ListingServiceImpl::toReference);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, ListingReference> findReferences(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Map.of();
+        }
+        return listingRepository.findAllWithLandlordByIdIn(ids).stream()
+                .map(ListingServiceImpl::toReference)
+                .collect(Collectors.toMap(ListingReference::id, Function.identity()));
+    }
+
+    private static ListingReference toReference(Listing listing) {
+        boolean ownerActive = listing.getLandlord().getStatus() == UserStatus.ACTIVE;
+        return new ListingReference(
+                listing.getId(),
+                listing.getTitle(),
+                listing.getLandlord().getId(),
+                listing.getStatus(),
+                listing.getStatus() == ListingStatus.ACTIVE && ownerActive,
+                listing.getStatus() == ListingStatus.DELETED
+        );
     }
 
     private Long getCurrentUserId() {

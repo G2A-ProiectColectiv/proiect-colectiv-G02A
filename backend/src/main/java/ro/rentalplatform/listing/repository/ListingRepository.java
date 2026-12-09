@@ -24,6 +24,22 @@ public interface ListingRepository extends JpaRepository<Listing, Long>, JpaSpec
 
     List<Listing> findByLandlordIdAndStatusNot(Long landlordId, ListingStatus excludedStatus);
 
+    @Query("SELECT l FROM Listing l JOIN FETCH l.landlord WHERE l.id IN :ids")
+    List<Listing> findAllWithLandlordByIdIn(@Param("ids") Collection<Long> ids);
+
+    @Query("""
+            SELECT CASE WHEN COUNT(l) > 0 THEN true ELSE false END
+            FROM Listing l
+            WHERE l.propertyVerifiedAt IS NOT NULL
+              AND l.cadastralNumber IS NOT NULL
+              AND LOWER(TRIM(l.cadastralNumber)) = :normalizedCadastral
+              AND l.id <> :excludeListingId
+            """)
+    boolean existsVerifiedCadastralOnOtherListing(
+            @Param("normalizedCadastral") String normalizedCadastral,
+            @Param("excludeListingId") Long excludeListingId
+    );
+
     @Query("SELECT l.landlord.id, COUNT(l) FROM Listing l WHERE l.landlord.id IN :landlordIds GROUP BY l.landlord.id")
     List<Object[]> countGroupedByLandlordIds(@Param("landlordIds") Collection<Long> landlordIds);
 
