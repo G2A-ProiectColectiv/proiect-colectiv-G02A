@@ -110,8 +110,11 @@ public class VerificationDecisionServiceImpl implements VerificationDecisionServ
                 listingVerificationService.findVerificationViews(listingIds);
 
         List<AdminVerificationSummaryDto> items = requests.stream()
-                .map(req -> toSummary(req, usersById.get(req.getUserId()), listingsById.get(req.getListingId())))
-                .toList();
+            .map(req -> toSummary(
+                req,
+                usersById.get(req.getUserId()),
+                req.getListingId() != null ? listingsById.get(req.getListingId()) : null))
+            .toList();
 
         return new PageResponse<>(
                 items,
