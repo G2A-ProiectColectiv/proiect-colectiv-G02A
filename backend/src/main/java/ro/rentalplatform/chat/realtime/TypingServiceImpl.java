@@ -40,8 +40,12 @@ public class TypingServiceImpl implements TypingService {
         if (typing && !buckets.computeIfAbsent(userId, id -> newBucket()).tryConsume(1)) {
             return;
         }
-        publisher.publishTyping(conversation.otherParticipantId(userId),
-                new TypingEvent(conversationId, userId, typing));
+        Long recipientId = conversation.otherParticipantId(userId);
+        // Înainte de primul mesaj, cel contactat nu trebuie să afle nici că i se scrie.
+        if (!accessPolicy.isVisibleTo(conversation, recipientId)) {
+            return;
+        }
+        publisher.publishTyping(recipientId, new TypingEvent(conversationId, userId, typing));
     }
 
     private Bucket newBucket() {

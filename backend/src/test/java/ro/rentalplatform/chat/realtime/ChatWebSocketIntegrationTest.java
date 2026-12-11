@@ -104,6 +104,14 @@ class ChatWebSocketIntegrationTest extends AbstractIntegrationTest {
         return ((Number) JsonPath.read(conversation, "$.id")).longValue();
     }
 
+    private void sendOverRest(String token, long conversationId, String text) throws Exception {
+        mockMvc.perform(post("/api/conversations/" + conversationId + "/messages")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"body\": \"" + text + "\"}"))
+            .andExpect(status().isCreated());
+    }
+
     // ---------------------------------------------------------------- STOMP helpers
 
     private WebSocketStompClient newClient() {
@@ -217,6 +225,7 @@ class ChatWebSocketIntegrationTest extends AbstractIntegrationTest {
         String tenant = registerAndLogin("tenant@test.ro", "TENANT");
         String outsider = registerAndLogin("other@test.ro", "TENANT");
         long conversationId = startConversation(landlord, tenant);
+        sendOverRest(tenant, conversationId, "salut");
         long tenantId = userId(tenant);
 
         StompSession landlordSocket = connect(landlord);
@@ -251,6 +260,38 @@ class ChatWebSocketIntegrationTest extends AbstractIntegrationTest {
         assertNotNull(offline);
         assertEquals(false, offline.get("online"));
         assertNull(outsiderPresence.poll(1, TimeUnit.SECONDS), "un terț nu află cine e online");
+    }
+
+    @Test
+    void contactedPersonGetsNoRealtimeEventsBeforeTheFirstMessage() throws Exception {
+        // Sesiunile din testele anterioare pot rămâne deschise, iar id-urile se repetă (Flyway curăță schema).
+        // Utilizatorii de umplutură ne dau id-uri care nu par deja online.
+        for (int i = 0; i < 10; i++) {
+            registerAndLogin("filler" + i + "@test.ro", "TENANT");
+        }
+        String landlord = registerAndLogin("owner@test.ro", "LANDLORD");
+        String tenant = registerAndLogin("tenant@test.ro", "TENANT");
+        long conversationId = startConversation(landlord, tenant);
+
+        StompSession landlordSocket = connect(landlord);
+        BlockingQueue<Map<String, Object>> landlordMessages = subscribe(landlordSocket, "/user/queue/messages");
+        BlockingQueue<Map<String, Object>> landlordTyping = subscribe(landlordSocket, "/user/queue/typing");
+        BlockingQueue<Map<String, Object>> landlordPresence = subscribe(landlordSocket, "/user/queue/presence");
+        awaitSubscriptions();
+
+        StompSession tenantSocket = connect(tenant);
+        tenantSocket.send("/app/chat.typing", Map.of("conversationId", conversationId, "typing", true));
+
+        assertNull(landlordPresence.poll(1, TimeUnit.SECONDS), "nu află că cel care îl contactează e online");
+        assertNull(landlordTyping.poll(1, TimeUnit.SECONDS), "nu află că i se scrie");
+
+        tenantSocket.send("/app/chat.send", Map.of("conversationId", conversationId, "body", "Bună ziua"));
+        assertNotNull(landlordMessages.poll(5, TimeUnit.SECONDS));
+
+        tenantSocket.send("/app/chat.typing", Map.of("conversationId", conversationId, "typing", true));
+        assertNotNull(landlordTyping.poll(5, TimeUnit.SECONDS));
+        tenantSocket.disconnect();
+        assertNotNull(landlordPresence.poll(5, TimeUnit.SECONDS));
     }
 
     @Test

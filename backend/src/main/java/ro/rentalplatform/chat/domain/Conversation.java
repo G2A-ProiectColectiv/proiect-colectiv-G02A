@@ -58,6 +58,11 @@ public class Conversation {
         return userId != null && (userId.equals(tenantId) || userId.equals(landlordId));
     }
 
+    /** Chiriașul pornește contactul pentru un anunț (CHAT-01), proprietarul pentru o cerere (CHAT-02). */
+    public Long initiatorId() {
+        return listingId != null ? tenantId : landlordId;
+    }
+
     public Long otherParticipantId(Long userId) {
         return userId.equals(tenantId) ? landlordId : tenantId;
     }

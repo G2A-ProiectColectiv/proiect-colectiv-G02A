@@ -20,6 +20,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     /** Mesajele mai vechi decât cursorul {@code before} (id-ul celui mai vechi mesaj deja încărcat). */
     List<Message> findByConversationIdAndIdLessThanOrderByIdDesc(Long conversationId, Long before, Pageable pageable);
 
+    boolean existsByConversationId(Long conversationId);
+
     /** Marchează ca citite toate mesajele primite de {@code readerId} în conversație (CHAT-10). */
     @Modifying
     @Query("""

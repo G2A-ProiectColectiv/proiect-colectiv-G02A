@@ -126,6 +126,88 @@ class ChatFlowIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void emptyListingConversationIsInvisibleToTheLandlordUntilTheFirstMessage() throws Exception {
+        String landlord = registerAndLogin("owner@test.ro", "LANDLORD");
+        String tenant = registerAndLogin("tenant@test.ro", "TENANT");
+        long listingId = createListing(landlord);
+        long conversationId = startForListingAndGetId(tenant, listingId);
+
+        assertEmptyConversationVisibleOnlyToInitiator(tenant, landlord, conversationId);
+        startForListing(tenant, listingId)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(conversationId));
+
+        assertVisibleToBothAfterFirstMessage(tenant, landlord, conversationId);
+    }
+
+    @Test
+    void emptyRequestConversationIsInvisibleToTheTenantUntilTheFirstMessage() throws Exception {
+        String tenant = registerAndLogin("tenant@test.ro", "TENANT");
+        String landlord = registerAndLogin("owner@test.ro", "LANDLORD");
+        String body = mockMvc.perform(post("/api/conversations")
+                .header("Authorization", "Bearer " + landlord)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"requestId\": " + createRequest(tenant) + "}"))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        long conversationId = ((Number) JsonPath.read(body, "$.id")).longValue();
+
+        assertEmptyConversationVisibleOnlyToInitiator(landlord, tenant, conversationId);
+        assertVisibleToBothAfterFirstMessage(landlord, tenant, conversationId);
+    }
+
+    private void assertEmptyConversationVisibleOnlyToInitiator(String initiator, String contacted,
+                                                               long conversationId) throws Exception {
+        String url = "/api/conversations/" + conversationId;
+        authGet(initiator, "/api/conversations")
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.totalElements").value(1));
+        authGet(initiator, url).andExpect(status().isOk());
+        authGet(initiator, url + "/messages")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.messages.length()").value(0));
+        authGet(initiator, "/api/chat/presence?userIds=" + userId(contacted))
+            .andExpect(jsonPath("$.length()").value(1));
+
+        authGet(contacted, "/api/conversations")
+            .andExpect(jsonPath("$.items.length()").value(0))
+            .andExpect(jsonPath("$.totalElements").value(0));
+        authGet(contacted, "/api/chat/unread-count").andExpect(jsonPath("$.count").value(0));
+        authGet(contacted, "/api/chat/presence?userIds=" + userId(initiator))
+            .andExpect(jsonPath("$.length()").value(0));
+        authGet(contacted, url).andExpect(status().isNotFound());
+        authGet(contacted, url + "/messages").andExpect(status().isNotFound());
+        send(contacted, conversationId, "salut").andExpect(status().isNotFound());
+        authPost(contacted, url + "/read").andExpect(status().isNotFound());
+        authPost(contacted, url + "/hide").andExpect(status().isNotFound());
+        authPost(contacted, url + "/block").andExpect(status().isNotFound());
+        authPost(contacted, url + "/unblock").andExpect(status().isNotFound());
+    }
+
+    private void assertVisibleToBothAfterFirstMessage(String initiator, String contacted,
+                                                      long conversationId) throws Exception {
+        String url = "/api/conversations/" + conversationId;
+        send(initiator, conversationId, "primul mesaj").andExpect(status().isCreated());
+
+        authGet(initiator, "/api/conversations").andExpect(jsonPath("$.items.length()").value(1));
+        authGet(contacted, "/api/conversations")
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(conversationId))
+            .andExpect(jsonPath("$.items[0].lastMessage.body").value("primul mesaj"))
+            .andExpect(jsonPath("$.items[0].unreadCount").value(1));
+        authGet(contacted, "/api/chat/unread-count").andExpect(jsonPath("$.count").value(1));
+        authGet(contacted, "/api/chat/presence?userIds=" + userId(initiator))
+            .andExpect(jsonPath("$.length()").value(1));
+        authGet(contacted, url).andExpect(status().isOk());
+        send(contacted, conversationId, "răspuns").andExpect(status().isCreated());
+    }
+
+    private long userId(String token) throws Exception {
+        String body = authGet(token, "/api/users/me").andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    @Test
     void roleAndOwnershipRulesForStartingConversations() throws Exception {
         String landlord = registerAndLogin("owner@test.ro", "LANDLORD");
         String tenant = registerAndLogin("tenant@test.ro", "TENANT");
@@ -223,6 +305,7 @@ class ChatFlowIntegrationTest extends AbstractIntegrationTest {
         String landlord = registerAndLogin("owner@test.ro", "LANDLORD");
         String tenant = registerAndLogin("tenant@test.ro", "TENANT");
         long conversationId = startForListingAndGetId(tenant, createListing(landlord));
+        send(tenant, conversationId, "bună").andExpect(status().isCreated());
 
         authPost(landlord, "/api/conversations/" + conversationId + "/block").andExpect(status().isNoContent());
 
@@ -244,6 +327,7 @@ class ChatFlowIntegrationTest extends AbstractIntegrationTest {
         String tenant = registerAndLogin("tenant@test.ro", "TENANT");
         long listingId = createListing(landlord);
         long conversationId = startForListingAndGetId(tenant, listingId);
+        send(tenant, conversationId, "bună").andExpect(status().isCreated());
 
         authPost(tenant, "/api/conversations/" + conversationId + "/hide").andExpect(status().isNoContent());
         authGet(tenant, "/api/conversations").andExpect(jsonPath("$.items.length()").value(0));

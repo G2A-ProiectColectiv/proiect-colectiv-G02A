@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Avatar } from "@/shared/components/Avatar";
 import { Button } from "@/shared/components/Button";
 import { DataTable, type DataTableColumn } from "@/shared/components/DataTable";
@@ -41,12 +42,35 @@ export function UsersTable({ users, sort, onSortChange, onEdit, onDelete, busy }
       key: "email",
       header: "Email",
       sortKey: "email",
-      render: (user) => <span className={styles.email}>{user.email}</span>,
+      render: (user) => {
+        // Daca nu incape pe un rand, adresa se rupe doar inainte de "@" sau de un punct din nume.
+        const [local, domain] = user.email.split("@");
+        return (
+          <span className={styles.email}>
+            {local.split(".").map((part, index) => (
+              <Fragment key={index}>
+                {index > 0 && (
+                  <>
+                    <wbr />.
+                  </>
+                )}
+                {part}
+              </Fragment>
+            ))}
+            <wbr />@{domain}
+          </span>
+        );
+      },
     },
     {
       key: "phone",
       header: "Telefon",
-      render: (user) => user.phone ?? <span className={styles.muted}>-</span>,
+      render: (user) =>
+        user.phone ? (
+          <span className={styles.nowrap}>{user.phone}</span>
+        ) : (
+          <span className={styles.muted}>-</span>
+        ),
     },
     {
       key: "role",
@@ -67,7 +91,7 @@ export function UsersTable({ users, sort, onSortChange, onEdit, onDelete, busy }
       header: "Înregistrat",
       sortKey: "createdAt",
       firstDirection: "desc",
-      render: (user) => formatDate(user.createdAt),
+      render: (user) => <span className={styles.nowrap}>{formatDate(user.createdAt)}</span>,
     },
     {
       key: "actions",
@@ -80,18 +104,20 @@ export function UsersTable({ users, sort, onSortChange, onEdit, onDelete, busy }
             size="sm"
             icon={<Icon name="edit" size={16} />}
             aria-label={`Editează ${user.firstName} ${user.lastName}`}
+            title="Editează"
             onClick={() => onEdit(user)}
           >
-            Editează
+            <span className={styles.actionLabel}>Editează</span>
           </Button>
           <Button
             variant="dangerOutline"
             size="sm"
             icon={<Icon name="trash" size={16} />}
             aria-label={`Șterge ${user.firstName} ${user.lastName}`}
+            title="Șterge"
             onClick={() => onDelete(user)}
           >
-            Șterge
+            <span className={styles.actionLabel}>Șterge</span>
           </Button>
         </div>
       ),
@@ -107,6 +133,7 @@ export function UsersTable({ users, sort, onSortChange, onEdit, onDelete, busy }
       sort={sort}
       onSortChange={onSortChange}
       busy={busy}
+      compact
     />
   );
 }

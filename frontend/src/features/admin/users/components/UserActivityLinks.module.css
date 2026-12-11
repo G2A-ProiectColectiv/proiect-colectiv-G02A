@@ -8,6 +8,17 @@
   font: var(--text-small);
 }
 
+.list li {
+  white-space: nowrap;
+}
+
+/* In tabel, unul sub altul: altfel coloana cere latimea ambelor si inghesuie emailul. */
+@media (min-width: 861px) {
+  .list {
+    flex-direction: column;
+  }
+}
+
 .text {
   color: var(--color-ink-2);
 }
