@@ -46,7 +46,7 @@ public class WebSocketPresenceListener {
 
     private void announce(Long userId, boolean online) {
         PresenceDto presence = new PresenceDto(userId, online);
-        conversationRepository.findPartnerIds(userId)
+        conversationRepository.findPresenceAudienceIds(userId)
                 .forEach(partnerId -> publisher.publishPresence(partnerId, presence));
     }
 }

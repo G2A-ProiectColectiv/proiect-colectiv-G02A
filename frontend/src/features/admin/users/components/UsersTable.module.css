@@ -5,14 +5,20 @@
   min-width: 0;
 }
 
+/* `.cell` din DataTable permite ruperea oriunde, ceea ce lasa coloanele sa se
+   stranga pana taie cuvintele. Aici textul se rupe doar unde e firesc. */
 .name {
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .email {
   color: var(--color-ink-2);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .muted {
@@ -39,12 +45,26 @@
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+/* In tabel pe ecrane medii: butoane patrate, doar cu pictograma, ca toate coloanele
+   sa incapa. Textul ramane in `title` si in `aria-label`. */
+@media (min-width: 861px) and (max-width: 1199px) {
+  .actions > button {
+    width: var(--size-touch);
+    padding: 0;
+  }
+
+  .actionLabel {
+    display: none;
+  }
+}
+
+/* In carduri (ecran ingust) e loc: butoanele au si text si impart latimea. */
 @media (max-width: 860px) {
   .actions {
+    flex-wrap: wrap;
     width: 100%;
   }
 

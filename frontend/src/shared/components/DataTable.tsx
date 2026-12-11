@@ -31,6 +31,8 @@ export interface DataTableProps<T> {
   emptyState?: ReactNode;
   /** Datele se reincarca: tabelul ramane vizibil, dar mai sters. */
   busy?: boolean;
+  /** Spatiu mai mic intre coloane, pentru tabelele cu multe coloane. */
+  compact?: boolean;
 }
 
 function parseSort(sort: string | undefined): { field: string; direction: SortDirection } | null {
@@ -53,6 +55,7 @@ export function DataTable<T>({
   onSortChange,
   emptyState,
   busy = false,
+  compact = false,
 }: DataTableProps<T>) {
   const current = parseSort(sort);
 
@@ -66,7 +69,7 @@ export function DataTable<T>({
 
   return (
     <div className={styles.wrapper} aria-busy={busy || undefined}>
-      <table className={styles.table}>
+      <table className={`${styles.table} ${compact ? styles.compact : ""}`}>
         <caption className={styles.caption}>{caption}</caption>
         <thead className={styles.head}>
           <tr>

@@ -4,7 +4,8 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  overflow: hidden;
+  /* Daca tabelul e mai lat decat pagina, se deruleaza in loc sa fie taiat. */
+  overflow-x: auto;
   transition: opacity 0.15s;
 }
 
@@ -88,6 +89,32 @@
 
 .row:hover {
   background: color-mix(in srgb, var(--color-primary-light) 40%, var(--color-surface));
+}
+
+@media (min-width: 861px) {
+  .compact .th,
+  .compact .cell {
+    padding-inline: var(--space-3);
+  }
+
+  /* Ultima coloana (actiunile) ramane vizibila cand tabelul se deruleaza. */
+  .compact .th:last-child,
+  .compact .cell:last-child {
+    position: sticky;
+    right: 0;
+  }
+
+  .compact .th:last-child {
+    background: var(--color-background);
+  }
+
+  .compact .cell:last-child {
+    background: var(--color-surface);
+  }
+
+  .compact .row:hover .cell:last-child {
+    background: color-mix(in srgb, var(--color-primary-light) 40%, var(--color-surface));
+  }
 }
 
 /* Pe ecran ingust: tabelul devine o lista de carduri, fara derulare orizontala. */

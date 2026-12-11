@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ADMIN_MENU } from "@/features/admin/layout/adminMenu";
 import { useAuth } from "@/features/auth/context/AuthContext";
 import type { Role } from "@/features/auth/types";
 import { UnreadBadge } from "@/features/chat/components/UnreadBadge";
@@ -42,7 +43,7 @@ const LINKS_BY_ROLE: Record<Role, NavLink[]> = {
     { href: "/my-listings", label: "Anunțurile mele" },
     MESSAGES_LINK,
   ],
-  ADMIN: [{ href: "/admin/users", label: "Utilizatori" }],
+  ADMIN: ADMIN_MENU,
 };
 
 const MENU_ID = "site-menu";
